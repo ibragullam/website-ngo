@@ -1,0 +1,7 @@
+# Recruitment advice
+
+The Anthropic Messages API is restricted to explicit production enablement. No external request was made. Leave AI_SCREENING_ENABLED=false, AI_REQUEST_LIMIT=0 and the key empty. With approval select and verify ANTHROPIC_MODEL, fund a provider-side spending ceiling and supply a scoped secret. Per-process request limits of 1–1000 count attempts and reset on restart. Each call has 15 seconds, zero SDK retries and a 900-token output cap. Aggregate token counts go to stdout. These controls cannot enforce a global financial budget across replicas.
+
+The previous low-score automatic rejection was removed. REJECT and REVIEW now mean IN_REVIEW. Only SHORTLIST can advance to the existing HR review queue. A human owns adverse decisions. Disablement follows the manual pathway without recording a provider outage. Invalid JSON, inconsistent scores, quota exhaustion and failures fall back to manual review. Audit events distinguish screening outcomes. Check bias and appeal procedures before approval.
+
+Only job title, requirements, cover letter, interest and experience are submitted. Inputs are bounded and common contact strings removed. Free text may still identify applicants. CVs, supplier documents, salary answers and explicit identity fields are excluded. Candidate text is untrusted, isolated as JSON and never executed as instructions or tools. No procurement AI exists. Obtain privacy review and transfer authorization before live processing. Tests use mock provider output, not a live model.

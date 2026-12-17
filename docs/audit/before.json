@@ -1,0 +1,90 @@
+[
+  {
+    "width": 375,
+    "path": "/en",
+    "status": 200,
+    "lcp": 616,
+    "shift": 0.051780705882352944,
+    "overflow": false,
+    "bytes": 1065637,
+    "violations": [],
+    "errors": []
+  },
+  {
+    "width": 375,
+    "path": "/en/work-with-us/careers",
+    "status": 200,
+    "lcp": 472,
+    "shift": 0.00018223760092272203,
+    "overflow": false,
+    "bytes": 401332,
+    "violations": [],
+    "errors": []
+  },
+  {
+    "width": 375,
+    "path": "/en/work-with-us/procurement",
+    "status": 200,
+    "lcp": 428,
+    "shift": 0,
+    "overflow": false,
+    "bytes": 355223,
+    "violations": [],
+    "errors": []
+  },
+  {
+    "width": 375,
+    "path": "/admin/login",
+    "status": 200,
+    "lcp": 88,
+    "shift": 0,
+    "overflow": false,
+    "bytes": 340867,
+    "violations": [],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "path": "/en",
+    "status": 200,
+    "lcp": 564,
+    "shift": 0.09225732712252341,
+    "overflow": false,
+    "bytes": 2113820,
+    "violations": [],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "path": "/en/work-with-us/careers",
+    "status": 200,
+    "lcp": 428,
+    "shift": 0.00006266579578889257,
+    "overflow": false,
+    "bytes": 567760,
+    "violations": [],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "path": "/en/work-with-us/procurement",
+    "status": 200,
+    "lcp": 464,
+    "shift": 0.00006351323633127721,
+    "overflow": false,
+    "bytes": 355945,
+    "violations": [],
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "path": "/admin/login",
+    "status": 200,
+    "lcp": 140,
+    "shift": 0,
+    "overflow": false,
+    "bytes": 383119,
+    "violations": [],
+    "errors": []
+  }
+]

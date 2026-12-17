@@ -1,0 +1,50 @@
+{
+  "interactions": [
+    [
+      "pointerdown",
+      24
+    ],
+    [
+      "pointerup",
+      24
+    ],
+    [
+      "click",
+      24
+    ],
+    [
+      "keydown",
+      16
+    ],
+    [
+      "keyup",
+      24
+    ],
+    [
+      "pointerdown",
+      32
+    ],
+    [
+      "pointerup",
+      32
+    ],
+    [
+      "click",
+      32
+    ],
+    [
+      "pointerdown",
+      48
+    ],
+    [
+      "pointerup",
+      48
+    ],
+    [
+      "click",
+      48
+    ]
+  ],
+  "shift": 0.07567787626290026,
+  "lcp": 744
+}

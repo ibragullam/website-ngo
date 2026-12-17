@@ -1,0 +1,32 @@
+[
+  {
+    "users": 10,
+    "count": 30,
+    "errors": 0,
+    "meanMs": 286,
+    "p50": 243,
+    "p95": 462,
+    "p99": 462,
+    "rps": 31.4,
+    "hostCpuPct": 36,
+    "hostMemoryPct": 74,
+    "sampledConnections": 13,
+    "maxProbeMs": 8.03,
+    "stop": false
+  },
+  {
+    "users": 25,
+    "count": 75,
+    "errors": 0,
+    "meanMs": 586,
+    "p50": 632,
+    "p95": 714,
+    "p99": 716,
+    "rps": 38.6,
+    "hostCpuPct": 40,
+    "hostMemoryPct": 74,
+    "sampledConnections": 13,
+    "maxProbeMs": 2.9,
+    "stop": false
+  }
+]

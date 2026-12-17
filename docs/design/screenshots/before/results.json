@@ -1,0 +1,16 @@
+{
+  "browser": "160.0.8195.19",
+  "checks": 6,
+  "overflow": [],
+  "errors": [],
+  "audits": [],
+  "menu": [],
+  "images": [
+    "en-390-light.jpg",
+    "en-1440-light.jpg",
+    "auth-login-390-light.jpg",
+    "auth-login-1440-light.jpg",
+    "en-careers-390-light.jpg",
+    "en-careers-1440-light.jpg"
+  ]
+}

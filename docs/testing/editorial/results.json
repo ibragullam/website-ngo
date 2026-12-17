@@ -1,0 +1,19 @@
+{
+  "checks": 858,
+  "errors": [],
+  "overflow": [],
+  "violations": [],
+  "audits": 66,
+  "interactions": [
+    "slider and map",
+    "project filters, search, pagination and detail",
+    "gallery lightbox",
+    "year filter",
+    "local draft",
+    "slider and map",
+    "project filters, search, pagination and detail",
+    "gallery lightbox",
+    "year filter",
+    "local draft"
+  ]
+}

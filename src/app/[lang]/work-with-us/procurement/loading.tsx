@@ -1,0 +1,1 @@
+export default function Loading(){return <div className="pc site-container" role="status"><h2>Loading notices…</h2><div className="pc-grid">{[1,2,3].map(i=><div key={i} className="pc-skeleton"/>)}</div></div>}

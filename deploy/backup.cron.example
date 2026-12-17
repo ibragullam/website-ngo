@@ -1,0 +1,2 @@
+# UTC host. Run as dedicated backup identity. Script must source protected settings.
+15 1 * * * /usr/local/sbin/ngo-backup >> /var/log/ngo/backup.log 2>&1

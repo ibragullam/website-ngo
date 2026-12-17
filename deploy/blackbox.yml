@@ -1,0 +1,14 @@
+# Prometheus blackbox exporter module. Use an internal authorized probe.
+modules:
+  ngo_ready:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      valid_status_codes: [200]
+      fail_if_not_ssl: true
+      follow_redirects: false
+      fail_if_body_not_matches_regexp:
+        - '"ready"\s*:\s*true'
+      tls_config:
+        insecure_skip_verify: false

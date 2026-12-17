@@ -1,0 +1,9 @@
+# Defensive review
+
+See [runtime controls](../RELEASE-GATES.md). Reviewed same-origin recruitment mutations, Auth.js CSRF, callback restrictions, role checks, Markdown sanitization, bounded attachment types, release permissions, parameterized Prisma operations, HMAC rate-limit subjects and fixed operational events. No permissive cross-origin policy was added. New migration metadata query uses static SQL. The proxy adds a random response identifier and records rejected origins with that ID. Application-wide distributed tracing is not installed. Do not record bearer URLs, cookies or file content.
+
+The second pass caught an incorrect AI disposition and a demo delivery risk. Preview application POST now refuses submissions and mail is gated at the transport. Staging refuses AI or email activation. Demo content still depends on operator review of database-authored records. Approved public documents become available when released, independently of notice scheduling. Require malware scanning and private volume controls.
+
+## Privacy review
+
+Map résumés, contact details, free text, job evaluations, subscriber alerts and staff audit events to defined purposes and restricted roles. Exclude identity documents unless approved. Keep supplier submissions outside public media. Contact drafts and modeled donor records do not establish consent or a working payment service. Establish retention and secure erasure across live stores and backups, access and correction handling, incident notification, vendor agreements and transfer safeguards. Have Tanzanian counsel determine applicable registration, notice, processing basis, data subject rights, automated decisions and international transfer duties under the [Personal Data Protection Act](https://pdpc.go.tz/documents/3/PERSONAL_DATA_PROTECTION_ACT_2022.pdf?download=1). No compliance certification is implied.

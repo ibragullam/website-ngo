@@ -1,0 +1,62 @@
+[
+  {
+    "users": 10,
+    "count": 30,
+    "errors": 0,
+    "meanMs": 191,
+    "p50": 168,
+    "p95": 285,
+    "p99": 286,
+    "rps": 47.5,
+    "hostCpuPct": 35,
+    "hostMemoryPct": 73,
+    "sampledConnections": 13,
+    "maxProbeMs": 4.73,
+    "stop": false
+  },
+  {
+    "users": 25,
+    "count": 75,
+    "errors": 0,
+    "meanMs": 465,
+    "p50": 431,
+    "p95": 657,
+    "p99": 659,
+    "rps": 48.3,
+    "hostCpuPct": 44,
+    "hostMemoryPct": 73,
+    "sampledConnections": 14,
+    "maxProbeMs": 2.51,
+    "stop": false
+  },
+  {
+    "users": 50,
+    "count": 150,
+    "errors": 0,
+    "meanMs": 906,
+    "p50": 941,
+    "p95": 1122,
+    "p99": 1141,
+    "rps": 47.9,
+    "hostCpuPct": 34,
+    "hostMemoryPct": 74,
+    "sampledConnections": 13,
+    "maxProbeMs": 1.85,
+    "stop": false
+  },
+  {
+    "users": 100,
+    "count": 300,
+    "errors": 0,
+    "meanMs": 1787,
+    "p50": 1948,
+    "p95": 2222,
+    "p99": 2254,
+    "rps": 45.6,
+    "hostCpuPct": 38,
+    "hostMemoryPct": 75,
+    "sampledConnections": 13,
+    "maxProbeMs": 2.07,
+    "stop": false
+  }
+]

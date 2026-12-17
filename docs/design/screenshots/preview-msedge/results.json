@@ -1,0 +1,39 @@
+{
+  "browser": "159.0.4402.55",
+  "checks": 12,
+  "overflow": [],
+  "errors": [],
+  "audits": [],
+  "menu": [
+    [
+      "light",
+      390
+    ],
+    [
+      "dark",
+      390
+    ]
+  ],
+  "images": [
+    "en-390-light.jpg",
+    "en-1440-light.jpg",
+    "auth-login-390-light.jpg",
+    "auth-login-1440-light.jpg",
+    "en-careers-390-light.jpg",
+    "en-careers-1440-light.jpg",
+    "en-390-dark.jpg",
+    "en-1440-dark.jpg",
+    "auth-login-390-dark.jpg",
+    "auth-login-1440-dark.jpg",
+    "en-careers-390-dark.jpg",
+    "en-careers-1440-dark.jpg"
+  ],
+  "light": {
+    "lcpMs": 1320,
+    "layoutShiftSum": 0.000002277306241426612
+  },
+  "dark": {
+    "lcpMs": 396,
+    "layoutShiftSum": 0.000002277306241426612
+  }
+}

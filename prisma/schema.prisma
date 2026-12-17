@@ -1,0 +1,861 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum ActivityStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  BLOCKED
+}
+
+enum Gender {
+  FEMALE
+  MALE
+  NON_BINARY
+  UNDISCLOSED
+}
+
+enum DonorType {
+  INDIVIDUAL
+  INSTITUTIONAL
+}
+
+enum DonationStatus {
+  PLEDGED
+  RECEIVED
+  REFUNDED
+  CANCELLED
+}
+
+enum ExpenseStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  PAID
+  CANCELLED
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  ON_LEAVE
+  ENDED
+}
+
+enum VolunteerStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum RecruitmentJobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  ARCHIVED
+}
+
+enum RecruitmentEmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  TEMPORARY
+  INTERNSHIP
+}
+
+enum RecruitmentWorkplaceType {
+  ON_SITE
+  HYBRID
+  REMOTE
+}
+
+enum RecruitmentApplicationStatus {
+  APPLIED
+  SCREENING
+  NEW
+  IN_REVIEW
+  SHORTLISTED
+  INTERVIEW
+  INTERVIEW_APPROVED
+  INTERVIEW_REJECTED
+  OFFER
+  HIRED
+  REJECTED
+  WITHDRAWN
+}
+
+enum RecruitmentAiRecommendation {
+  SHORTLIST
+  REVIEW
+  REJECT
+}
+
+enum DocumentCategory {
+  ORGANIZATION
+  PROJECT
+  BENEFICIARY
+  DONOR
+  FINANCE
+  HUMAN_RESOURCES
+  OTHER
+}
+
+enum AccessLevel {
+  VIEW
+  EDIT
+}
+
+enum CmsContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Organization {
+  jobAlerts CandidateJobAlert[]
+  id                 String                   @id @default(uuid()) @db.Uuid
+  name               String
+  slug               String                   @unique
+  registrationNumber String?
+  country            String                   @default("Tanzania")
+  settings           Json                     @default("{}")
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+  deletedAt          DateTime?
+  roles              Role[]
+  branches           Branch[]
+  departments        Department[]
+  projects           Project[]
+  beneficiaries      Beneficiary[]
+  donors             Donor[]
+  donations          Donation[]
+  employees          Employee[]
+  volunteers         Volunteer[]
+  expenses           Expense[]
+  transactions       FinancialTransaction[]
+  documents          Document[]
+  notifications      Notification[]
+  auditLogs          AuditLog[]
+  recruitmentJobs    RecruitmentJob[]
+  applications       RecruitmentApplication[]
+  cmsPosts           CmsPost[]
+  cmsPages           CmsPage[]
+  cmsCategories      CmsCategory[]
+  cmsTags            CmsTag[]
+  cmsMedia           CmsMedia[]
+  cmsSettings        CmsSetting[]
+
+  @@index([deletedAt])
+}
+
+model User {
+  id                   String                        @id @default(uuid()) @db.Uuid
+  username             String?                       @unique
+  email                String                        @unique
+  name                 String
+  passwordHash         String
+  isActive             Boolean                       @default(true)
+  emailVerifiedAt      DateTime?
+  lastLoginAt          DateTime?
+  createdAt            DateTime                      @default(now())
+  updatedAt            DateTime                      @updatedAt
+  deletedAt            DateTime?
+  roleAssignments      UserRole[]
+  projectAssignments   ProjectMember[]
+  assignedActivities   ProjectActivity[]             @relation("ActivityAssignee")
+  employeeProfile      Employee?
+  volunteerProfile     Volunteer?
+  uploadedDocuments    Document[]                    @relation("DocumentUploader")
+  documentAccess       DocumentAccess[]
+  notifications        Notification[]
+  auditLogs            AuditLog[]                    @relation("AuditActor")
+  recruitmentJobs      RecruitmentJob[]              @relation("RecruitmentJobAuthor")
+  reviewedApplications RecruitmentApplicationEvent[] @relation("RecruitmentEventActor")
+  authoredCmsPosts     CmsPost[]                     @relation("CmsPostAuthor")
+  authoredCmsPages     CmsPage[]                     @relation("CmsPageAuthor")
+  uploadedCmsMedia     CmsMedia[]                    @relation("CmsMediaUploader")
+
+  @@index([isActive, deletedAt])
+}
+
+model Role {
+  id              String           @id @default(uuid()) @db.Uuid
+  organizationId  String           @db.Uuid
+  name            String
+  description     String?
+  isSystem        Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userAssignments UserRole[]
+  permissions     RolePermission[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  key         String           @unique
+  description String
+  createdAt   DateTime         @default(now())
+  roles       RolePermission[]
+}
+
+model UserRole {
+  userId     String   @db.Uuid
+  roleId     String   @db.Uuid
+  assignedAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+}
+
+model RolePermission {
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model Department {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  name           String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employees      Employee[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, deletedAt])
+}
+
+model Branch {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  name           String
+  region         String?
+  district       String?
+  address        String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, name])
+  @@index([organizationId, region])
+}
+
+model Project {
+  id                   String                  @id @default(uuid()) @db.Uuid
+  organizationId       String                  @db.Uuid
+  name                 String
+  code                 String
+  description          String?
+  objectives           String?
+  location             String?
+  status               ProjectStatus           @default(PLANNING)
+  startDate            DateTime?
+  endDate              DateTime?
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+  deletedAt            DateTime?
+  organization         Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members              ProjectMember[]
+  activities           ProjectActivity[]
+  budgets              ProjectBudget[]
+  enrollments          BeneficiaryEnrollment[]
+  volunteerAssignments VolunteerAssignment[]
+  donations            Donation[]
+  expenses             Expense[]
+  transactions         FinancialTransaction[]
+  documents            Document[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, status, deletedAt])
+  @@index([startDate, endDate])
+}
+
+model ProjectMember {
+  projectId String   @db.Uuid
+  userId    String   @db.Uuid
+  joinedAt  DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId])
+}
+
+model ProjectActivity {
+  id          String         @id @default(uuid()) @db.Uuid
+  projectId   String         @db.Uuid
+  assigneeId  String?        @db.Uuid
+  title       String
+  description String?
+  status      ActivityStatus @default(NOT_STARTED)
+  dueDate     DateTime?
+  completedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  project     Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignee    User?          @relation("ActivityAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, status])
+  @@index([assigneeId, dueDate])
+}
+
+model ProjectBudget {
+  id          String   @id @default(uuid()) @db.Uuid
+  projectId   String   @db.Uuid
+  category    String
+  description String?
+  amount      Decimal  @db.Decimal(14, 2)
+  currency    String   @default("TZS") @db.Char(3)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, category])
+  @@index([projectId])
+}
+
+model Beneficiary {
+  id             String                  @id @default(uuid()) @db.Uuid
+  organizationId String                  @db.Uuid
+  referenceCode  String
+  fullName       String
+  phone          String?
+  email          String?
+  dateOfBirth    DateTime?               @db.Date
+  gender         Gender?
+  region         String?
+  district       String?
+  address        String?
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+  deletedAt      DateTime?
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  enrollments    BeneficiaryEnrollment[]
+
+  @@unique([organizationId, referenceCode])
+  @@index([organizationId, fullName])
+  @@index([organizationId, deletedAt])
+}
+
+model BeneficiaryEnrollment {
+  beneficiaryId String      @db.Uuid
+  projectId     String      @db.Uuid
+  enrolledAt    DateTime    @default(now())
+  endedAt       DateTime?
+  notes         String?
+  beneficiary   Beneficiary @relation(fields: [beneficiaryId], references: [id], onDelete: Cascade)
+  project       Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@id([beneficiaryId, projectId])
+  @@index([projectId, enrolledAt])
+}
+
+model Donor {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  type           DonorType
+  name           String
+  institution    String?
+  email          String?
+  phone          String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  donations      Donation[]
+
+  @@index([organizationId, name])
+  @@index([organizationId, deletedAt])
+}
+
+model Donation {
+  id             String                @id @default(uuid()) @db.Uuid
+  organizationId String                @db.Uuid
+  donorId        String                @db.Uuid
+  projectId      String?               @db.Uuid
+  amount         Decimal               @db.Decimal(14, 2)
+  currency       String                @default("TZS") @db.Char(3)
+  status         DonationStatus        @default(RECEIVED)
+  receivedAt     DateTime              @default(now())
+  reference      String?
+  createdAt      DateTime              @default(now())
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  donor          Donor                 @relation(fields: [donorId], references: [id], onDelete: Restrict)
+  project        Project?              @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  transaction    FinancialTransaction?
+
+  @@index([organizationId, receivedAt])
+  @@index([donorId, receivedAt])
+  @@index([projectId, receivedAt])
+}
+
+model Employee {
+  id               String           @id @default(uuid()) @db.Uuid
+  organizationId   String           @db.Uuid
+  userId           String?          @unique @db.Uuid
+  departmentId     String?          @db.Uuid
+  employeeCode     String
+  position         String
+  employmentStatus EmploymentStatus @default(ACTIVE)
+  hiredAt          DateTime?        @db.Date
+  endedAt          DateTime?        @db.Date
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  deletedAt        DateTime?
+  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user             User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  department       Department?      @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, employeeCode])
+  @@index([organizationId, employmentStatus, deletedAt])
+}
+
+model Volunteer {
+  id             String                @id @default(uuid()) @db.Uuid
+  organizationId String                @db.Uuid
+  userId         String?               @unique @db.Uuid
+  volunteerCode  String
+  skills         String[]              @default([])
+  status         VolunteerStatus       @default(ACTIVE)
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  deletedAt      DateTime?
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+  assignments    VolunteerAssignment[]
+
+  @@unique([organizationId, volunteerCode])
+  @@index([organizationId, status, deletedAt])
+}
+
+model VolunteerAssignment {
+  volunteerId String    @db.Uuid
+  projectId   String    @db.Uuid
+  assignedAt  DateTime  @default(now())
+  endedAt     DateTime?
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@id([volunteerId, projectId])
+  @@index([projectId, assignedAt])
+}
+
+model RecruitmentJob {
+  careerItems CandidateJobItem[]
+  id               String                    @id @default(uuid()) @db.Uuid
+  organizationId   String                    @db.Uuid
+  createdById      String                    @db.Uuid
+  title            String
+  slug             String
+  department       String
+  location         String
+  salaryRange      String?
+  employmentType   RecruitmentEmploymentType
+  workplaceType    RecruitmentWorkplaceType  @default(ON_SITE)
+  summary          String                    @db.VarChar(280)
+  description      String                    @db.Text
+  responsibilities String                    @db.Text
+  requirements     String                    @db.Text
+  status           RecruitmentJobStatus      @default(DRAFT)
+  publishedAt      DateTime?
+  closingAt        DateTime?                 @db.Date
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
+  deletedAt        DateTime?
+  organization     Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy        User                      @relation("RecruitmentJobAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  applications     RecruitmentApplication[]
+
+  @@unique([organizationId, slug])
+  @@unique([id, organizationId])
+  @@index([organizationId, status, closingAt, deletedAt])
+  @@index([createdById])
+}
+
+model Candidate {
+  careerItems CandidateJobItem[]
+  alerts CandidateJobAlert[]
+  id           String                   @id @default(uuid()) @db.Uuid
+  fullName     String
+  email        String                   @unique
+  phone        String?
+  passwordHash String
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+  applications RecruitmentApplication[]
+
+  @@index([createdAt])
+}
+
+model RecruitmentApplication {
+  id               String                        @id @default(uuid()) @db.Uuid
+  organizationId   String                        @db.Uuid
+  jobId            String                        @db.Uuid
+  candidateId      String?                       @db.Uuid
+  candidateName    String
+  email            String
+  phone            String?
+  coverLetter      String                        @db.Text
+  answers          Json                          @default("{}")
+  status           RecruitmentApplicationStatus  @default(NEW)
+  aiScore          Int?
+  aiSummary        String?                       @db.Text
+  aiStrengths      Json?
+  aiGaps           Json?
+  aiRecommendation RecruitmentAiRecommendation?
+  aiScreenedAt     DateTime?
+  hrTokenHash      String?                       @unique
+  hrActionAt       DateTime?
+  hrNotes          String?                       @db.Text
+  resumeObjectKey  String                        @unique
+  resumeFileName   String
+  resumeSizeBytes  Int
+  consentAt        DateTime
+  submittedAt      DateTime                      @default(now())
+  updatedAt        DateTime                      @updatedAt
+  organization     Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  job              RecruitmentJob                @relation(fields: [jobId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  candidate        Candidate?                    @relation(fields: [candidateId], references: [id], onDelete: SetNull)
+  events           RecruitmentApplicationEvent[]
+
+  @@unique([jobId, email])
+  @@unique([jobId, candidateId])
+  @@index([organizationId, status, submittedAt])
+  @@index([jobId, status, submittedAt])
+  @@index([candidateId, submittedAt])
+  @@index([email, submittedAt])
+}
+
+model RecruitmentApplicationEvent {
+  id            String                        @id @default(uuid()) @db.Uuid
+  applicationId String                        @db.Uuid
+  actorId       String?                       @db.Uuid
+  fromStatus    RecruitmentApplicationStatus?
+  toStatus      RecruitmentApplicationStatus
+  note          String?                       @db.Text
+  createdAt     DateTime                      @default(now())
+  application   RecruitmentApplication        @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  actor         User?                         @relation("RecruitmentEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([applicationId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model RecruitmentRateLimit {
+  bucket          String   @db.VarChar(32)
+  keyHash         String   @db.Char(64)
+  windowStartedAt DateTime
+  attempts        Int      @default(0)
+  updatedAt       DateTime @updatedAt
+
+  @@id([bucket, keyHash])
+  @@index([windowStartedAt])
+}
+
+model Expense {
+  id             String                @id @default(uuid()) @db.Uuid
+  organizationId String                @db.Uuid
+  projectId      String?               @db.Uuid
+  category       String
+  description    String
+  amount         Decimal               @db.Decimal(14, 2)
+  currency       String                @default("TZS") @db.Char(3)
+  status         ExpenseStatus         @default(DRAFT)
+  incurredAt     DateTime              @default(now())
+  approvedAt     DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project        Project?              @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  transaction    FinancialTransaction?
+
+  @@index([organizationId, status, incurredAt])
+  @@index([projectId, incurredAt])
+}
+
+model FinancialTransaction {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  projectId      String?         @db.Uuid
+  donationId     String?         @unique @db.Uuid
+  expenseId      String?         @unique @db.Uuid
+  type           TransactionType
+  amount         Decimal         @db.Decimal(14, 2)
+  currency       String          @default("TZS") @db.Char(3)
+  description    String
+  occurredAt     DateTime        @default(now())
+  createdAt      DateTime        @default(now())
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project        Project?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  donation       Donation?       @relation(fields: [donationId], references: [id], onDelete: SetNull)
+  expense        Expense?        @relation(fields: [expenseId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, occurredAt])
+  @@index([projectId, occurredAt])
+  @@index([type, occurredAt])
+}
+
+model Document {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  projectId      String?          @db.Uuid
+  uploadedById   String?          @db.Uuid
+  category       DocumentCategory @default(OTHER)
+  fileName       String
+  objectKey      String           @unique
+  contentType    String
+  sizeBytes      BigInt
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  deletedAt      DateTime?
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project        Project?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  uploadedBy     User?            @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  access         DocumentAccess[]
+
+  @@index([organizationId, category, deletedAt])
+  @@index([projectId])
+}
+
+model DocumentAccess {
+  documentId String      @db.Uuid
+  userId     String      @db.Uuid
+  level      AccessLevel @default(VIEW)
+  grantedAt  DateTime    @default(now())
+  document   Document    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, userId])
+  @@index([userId])
+}
+
+model Notification {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  userId         String       @db.Uuid
+  title          String
+  body           String
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@index([organizationId, createdAt])
+}
+
+model AuditLog {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  actorId        String?      @db.Uuid
+  action         String
+  entityType     String
+  entityId       String?
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor          User?        @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+}
+
+model CmsPost {
+  id              String            @id @default(uuid()) @db.Uuid
+  organizationId  String            @db.Uuid
+  authorId        String            @db.Uuid
+  featuredMediaId String?           @db.Uuid
+  title           String
+  slug            String
+  locale          String            @default("en")
+  excerpt         String?           @db.Text
+  content         String            @db.Text
+  status          CmsContentStatus  @default(DRAFT)
+  publishedAt     DateTime?
+  seoTitle        String?
+  seoDescription  String?           @db.Text
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  deletedAt       DateTime?
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  author          User              @relation("CmsPostAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  featuredMedia   CmsMedia?         @relation("CmsPostFeaturedMedia", fields: [featuredMediaId], references: [id], onDelete: SetNull)
+  categories      CmsPostCategory[]
+  tags            CmsPostTag[]
+
+  @@unique([organizationId, locale, slug])
+  @@index([organizationId, status, publishedAt])
+  @@index([authorId, createdAt])
+  @@index([featuredMediaId])
+}
+
+model CmsPage {
+  id              String           @id @default(uuid()) @db.Uuid
+  organizationId  String           @db.Uuid
+  authorId        String           @db.Uuid
+  featuredMediaId String?          @db.Uuid
+  title           String
+  slug            String
+  locale          String           @default("en")
+  content         String           @db.Text
+  status          CmsContentStatus @default(DRAFT)
+  publishedAt     DateTime?
+  seoTitle        String?
+  seoDescription  String?          @db.Text
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  deletedAt       DateTime?
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  author          User             @relation("CmsPageAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  featuredMedia   CmsMedia?        @relation("CmsPageFeaturedMedia", fields: [featuredMediaId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, locale, slug])
+  @@index([organizationId, status, publishedAt])
+  @@index([authorId, createdAt])
+  @@index([featuredMediaId])
+}
+
+model CmsCategory {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @db.Uuid
+  name           String
+  slug           String
+  description    String?           @db.Text
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  deletedAt      DateTime?
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  posts          CmsPostCategory[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, deletedAt])
+}
+
+model CmsTag {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  name           String
+  slug           String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  posts          CmsPostTag[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, deletedAt])
+}
+
+model CmsPostCategory {
+  postId     String      @db.Uuid
+  categoryId String      @db.Uuid
+  post       CmsPost     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  category   CmsCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([postId, categoryId])
+  @@index([categoryId])
+}
+
+model CmsPostTag {
+  postId String  @db.Uuid
+  tagId  String  @db.Uuid
+  post   CmsPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    CmsTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId])
+}
+
+model CmsMedia {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  uploaderId     String       @db.Uuid
+  storageKey     String
+  originalName   String
+  mimeType       String
+  sizeBytes      Int
+  folder         String       @default("General")
+  altText        String?
+  createdAt      DateTime     @default(now())
+  deletedAt      DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  uploader       User         @relation("CmsMediaUploader", fields: [uploaderId], references: [id], onDelete: Restrict)
+  featuredPosts  CmsPost[]    @relation("CmsPostFeaturedMedia")
+  featuredPages  CmsPage[]    @relation("CmsPageFeaturedMedia")
+
+  @@unique([organizationId, storageKey])
+  @@index([organizationId, deletedAt, createdAt])
+  @@index([uploaderId, createdAt])
+}
+
+model CmsSetting {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  key            String
+  value          Json
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, key])
+  @@index([organizationId, updatedAt])
+}
+
+model CandidateJobItem {
+  candidateId String @db.Uuid
+  jobId String @db.Uuid
+  saved Boolean @default(false)
+  draft Json?
+  updatedAt DateTime @updatedAt
+  candidate Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  job RecruitmentJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@id([candidateId, jobId])
+  @@index([jobId])
+}
+
+model CandidateJobAlert {
+  candidateId String @db.Uuid
+  organizationId String @db.Uuid
+  locale String @db.VarChar(2)
+  enabled Boolean @default(true)
+  since DateTime @default(now())
+  deliveredThrough DateTime
+  leaseUntil DateTime?
+  candidate Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([candidateId, organizationId])
+  @@index([organizationId, enabled, deliveredThrough])
+}

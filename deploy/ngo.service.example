@@ -1,0 +1,22 @@
+[Unit]
+Description=NGO web service
+After=network-online.target
+
+[Service]
+User=ngo
+Group=ngo
+WorkingDirectory=/srv/ngo/current
+EnvironmentFile=/etc/ngo/runtime
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/ngo/current/.next /srv/ngo/current/public/uploads /srv/ngo/current/.private /var/lib/ngo/resumes
+UMask=0077
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

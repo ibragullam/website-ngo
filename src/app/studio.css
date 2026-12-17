@@ -1,0 +1,37 @@
+.studio{display:grid;gap:14px;min-width:0;color:var(--cms-ink);font-size:.92rem}
+.studio-row{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.studio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
+.studio :is(button,select,input:not([type=checkbox],[type=radio]),textarea),.studio details,.studio-tile{color:inherit;background:var(--cms-paper);border:1px solid var(--cms-border);padding:10px 13px;border-radius:10px;max-width:100%;min-width:0}
+.studio button,.studio summary{cursor:pointer;font-weight:600}
+.studio button:hover,.studio summary:hover{color:#097fa1}
+.studio details[open]>summary{margin-bottom:16px}
+.studio label{display:grid;gap:6px;font-weight:500;margin-block:6px;min-width:0;text-transform:capitalize}
+.studio .studio-row label{display:block}
+.studio textarea{text-transform:none;width:100%}
+.studio-tile{padding:20px;box-shadow:0 6px 22px #12345608;overflow-wrap:anywhere}
+.studio-tile strong{display:block;font-size:1.9rem;letter-spacing:-.04em}
+.studio-output{width:100%;overflow-wrap:anywhere;container-type:inline-size}
+.studio-section{padding:clamp(14px,3cqw,48px);margin:auto;max-width:1160px}
+.studio-section h1,.studio-section h2{font-weight:750;letter-spacing:-.035em;line-height:1.14;margin-block:.4em;font-size:clamp(1.45rem,4cqw,3.25rem)}
+.studio-section h1{font-size:clamp(2rem,6cqw,5rem)}
+.studio-section.Wide{max-width:none}.studio-section.Dark{background:#102d43;color:white}.studio-section.Tint{background:#e5f6f4;color:#10374a}
+.studio-section img,.studio-section iframe{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px}
+.studio-images{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.studio-images article,.studio-section td,.studio-section th{padding:16px;border:1px solid #8497a866;border-radius:12px}
+.studio-cta{display:inline-block;background:var(--studio-primary,#005981);color:white!important;border-radius:var(--studio-radius,10px);padding:12px 20px;margin-top:16px}
+@container(min-width:640px){.studio-section.Split{display:grid;grid-template-columns:1fr 1fr;gap:24px}}
+@media(prefers-reduced-motion:no-preference){.animate-section{animation:studio-enter .45s ease-out}@keyframes studio-enter{from{transform:translateY(8px);opacity:.6}}}
+
+.command-dialog{margin:auto;padding:24px;width:min(500px,94vw);border-radius:18px;background:var(--cms-paper)}.command-dialog::backdrop{background:#06203988}.studio-tile button{padding:5px}.studio-tile .studio-row:first-child{justify-content:space-between}.studio-tile strong{margin:10px 0}.workspace-tools select{max-width:48px;background:var(--cms-paper)}
+
+.studio-theme{font-family:var(--studio-body)}.studio-theme :is(h1,h2,h3){font-family:var(--studio-font)}.studio-theme .site-nav-cta{background:var(--studio-primary);border-radius:var(--studio-radius);color:white}.studio-theme .studio-cta{border-bottom:3px solid var(--studio-accent)}html:not(.dark) .studio-theme[data-palette=Sand]{background:#fff8ee;color:#2d231f}html:not(.dark) .studio-theme[data-palette=Mist]{background:#edf6fa;color:#142939}
+
+.cms-panel:has(.media-view:checked) .cms-media-grid{grid-template-columns:1fr}.cms-panel:has(.media-view:checked) .cms-media-card{display:flex;flex-wrap:wrap}.cms-panel:has(.media-view:checked) .cms-media-card img{max-width:160px}
+
+.workspace .crumbs{min-width:0;overflow-wrap:anywhere}.workspace .crumbs>*{min-width:0}.workspace .studio,.workspace .cms-page{grid-template-columns:minmax(0,1fr)}.studio-row>*{max-width:100%;overflow-wrap:anywhere}.studio>.preview-canvas{width:100%}.studio-section .cms-markdown{background:transparent;color:inherit}.studio-section.Dark .cms-markdown a{color:white}.workspace .studio{--cms-paper:var(--paper);--cms-ink:var(--ink);--cms-border:var(--hairline)}@media(max-width:520px){.workspace .workspace-bar .crumbs{display:none}.workspace .workspace-tools{gap:0}} 
+
+.workspace .workspace-tools select{width:68px;max-width:68px;padding:6px}.studio label{text-transform:none}.cms-content>.cms-page>h1{font-size:clamp(1.55rem,3vw,2.2rem);letter-spacing:-.04em;font-weight:750}.studio:has(>details:first-child:not([open]))>.studio-grid>.studio-tile>.studio-row:last-child{display:none}.studio .studio-tile strong{color:var(--strong)}.studio .studio-tile{border-top:3px solid #3680ac}.studio .studio-tile:nth-child(3n+2){border-top-color:#18816b}.studio .studio-tile:nth-child(3n){border-top-color:#946ab2}.workspace .studio button{min-height:36px}.workspace .studio button:disabled{opacity:.55}.workspace .studio button[value=publish]{background:#135c85;color:white}
+
+.studio-theme[data-cards=Soft] .studio-images article{border:0;box-shadow:0 8px 28px #16364a20}.studio-theme[data-cards=Flat] .studio-images article{border:none;border-radius:0}.studio-section meter{accent-color:var(--studio-primary,#075884)}
+
+.hub-panels,.hub-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:16px}.workspace .hub-card{display:grid;gap:14px;align-content:start;overflow-wrap:anywhere}.hub-card svg,.hub-row a{color:var(--link)}.hub-card p,.hub-row small{color:var(--quiet)}.hub-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-block:16px;border-bottom:1px solid var(--hairline);overflow-wrap:anywhere}.hub-row>:first-child{margin-right:auto}.hub-row progress{max-width:100%}.hub-shortcuts a{border-radius:14px;border:1px solid var(--hairline);padding:16px;background:var(--paper);color:var(--link);font-weight:650;display:flex;align-items:center;justify-content:space-between;gap:8px}.hub-shortcuts a::after{content:"→"}.workspace :is(.workspace-rail,.workspace-drawer) nav{gap:8px}.workspace :is(.workspace-rail,.workspace-drawer) summary{font-size:10px;letter-spacing:.045em;line-height:1.45}.workspace :is(.workspace-rail,.workspace-drawer) nav a{font-size:13px}.workspace :is(.workspace-rail,.workspace-drawer) svg{flex:none}.workspace .command-dialog{background:var(--paper);color:var(--ink)}.workspace .command-dialog .studio a{padding:8px;border-bottom:1px solid var(--hairline)}.workspace .command-dialog .studio a:hover{color:var(--link)}.workspace .workspace-tools select{background:var(--paper);color:var(--ink)}@media(prefers-reduced-motion:no-preference){.hub-card,.hub-shortcuts a{transition:transform .18s,border-color .18s}.hub-card:hover,.hub-shortcuts a:hover{transform:translateY(-2px);border-color:var(--link)}}
