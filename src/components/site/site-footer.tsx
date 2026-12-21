@@ -1,3 +1,6 @@
+import {Address} from "@/features/contact/public";
+import {telephone,type Contact} from "@/features/contact/model";
+import {copy} from "@/features/contact/copy";
 import { ArrowUpRight, HeartHandshake } from "lucide-react";
 import {headerMenus,headerActions,urlFor} from "@/lib/navigation";
 import {destination} from "@/features/cms/design";
@@ -12,8 +15,7 @@ export function SiteFooter({groups=headerMenus,
   messages,
   logoUrl,
   websiteName,
-  contactEmail,
-  contactPhone,
+  contact,
   socialLinks, legal=[],
 }: {
   groups?:typeof headerMenus;
@@ -22,8 +24,7 @@ export function SiteFooter({groups=headerMenus,
   messages: SiteMessages["footer"];
   logoUrl?: string;
   websiteName?: string;
-  contactEmail?: string;
-  contactPhone?: string;
+  contact?: Contact;
   socialLinks?: { name: string; url: string }[];
 }) {
   return (
@@ -42,23 +43,17 @@ export function SiteFooter({groups=headerMenus,
             {messages.description}
           </p>
         </div>
-        {groups.map(group=><div key={group.id} className="site-footer-col">
+        {[groups.slice(0,1),groups.slice(1,2),groups.slice(2)].map(column=><div className="reach-navcol" key={column[0]?.id}>{column.map(group=><div key={group.id} className="site-footer-col">
           <h2>{group.label[locale]}</h2>
           {group.links.map(item=><Link key={item.path} href={destination(locale,item.path)}>{item.label[locale]}</Link>)}
           {group.id==="opportunities"&&headerActions.slice(1).map(item=><Link key={item.path} prefetch={false} href={destination(locale,item.path)}>{item.label[locale]}</Link>)}
-        </div>)}
+        </div>)}</div>)}
         <div className="site-footer-col footer-contact">
-          <h2>{messages.contact}</h2>
-          {contactEmail ? (
-            <a className="site-footer-contact" href={`mailto:${contactEmail}`}>
-              {contactEmail}
-            </a>
-          ) : null}
-          {contactPhone ? (
-            <a className="site-footer-contact" href={`tel:${contactPhone}`}>
-              {contactPhone}
-            </a>
-          ) : null}
+          <h2>{copy[locale].contact}</h2>
+          {contact?.footer&&<><Address c={contact}/>
+          <a href={telephone(contact.phone)}>{contact.phone}</a>
+          <a href={"mailto:"+contact.email}>{contact.email}</a>
+          <a href={contact.directions} target="_blank" rel="noreferrer">{copy[locale].directions} ↗</a></>}
           <Link className="site-footer-contact" href={`/${locale}/contact`}>
             {messages.sendMessage}
             <ArrowUpRight aria-hidden="true" className="size-3.5" />

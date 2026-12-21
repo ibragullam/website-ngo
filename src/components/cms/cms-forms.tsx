@@ -433,8 +433,6 @@ export function CmsSettingsForm({
     { key: "siteUrl", label: "Website URL", type: "url" },
     { key: "seoTitle", label: "Default SEO title" },
     { key: "seoDescription", label: "Default SEO description" },
-    { key: "contactEmail", label: "Contact email", type: "email" },
-    { key: "contactPhone", label: "Contact phone", type: "tel" },
     { key: "facebookUrl", label: "Facebook URL", type: "url" },
     { key: "instagramUrl", label: "Instagram URL", type: "url" },
     { key: "linkedinUrl", label: "LinkedIn URL", type: "url" },

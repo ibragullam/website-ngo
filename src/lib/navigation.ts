@@ -83,10 +83,11 @@ function menuLink(path:string,en:string,sw:string,fr:string):Entry{
 export const headerMenus: {id:string; label:Entry["label"]; links:Entry[]}[] = [
   {id:"about",label:entry("who-we-are/about-us")!.label, links:[
     menuLink("who-we-are","Our Organization","Shirika Letu","Notre organisation"),
-    entry("who-we-are/leadership-governance")!,entry("what-we-do/partnerships")!
+    entry("who-we-are/leadership-governance")!,entry("what-we-do/our-approach")!,entry("what-we-do/partnerships")!
   ]},
   {id:"work",label:{en:"Our Work",sw:"Kazi Yetu",fr:"Nos actions"},links:[
     menuLink("what-we-do","Programs & Approach","Programu na Mbinu","Programmes et approche"),
+    menuLink("what-we-do/our-approach#training-modules","Our Training Modules","Moduli Zetu za Mafunzo","Nos modules de formation"),
     menuLink("projects","Projects & Locations","Miradi na Maeneo","Projets et territoires"),
     menuLink("impact","Impact & Success Stories","Matokeo na Mafanikio","Impact et témoignages"),
     entry("what-we-do/safeguarding")!
@@ -94,6 +95,7 @@ export const headerMenus: {id:string; label:Entry["label"]; links:Entry[]}[] = [
   {id:"media",label:{en:"Media & Resources",sw:"Habari na Rasilimali",fr:"Médias et ressources"},links:[
     menuLink("media/news","News & Events","Habari na Matukio","Actualités et événements"),
     menuLink("media/photo-gallery","Multimedia Gallery","Picha na Video","Galerie multimédia"),
+    entry("media/newsletters")!,
     menuLink("media/publications","Reports & Publications","Ripoti na Machapisho","Rapports et publications")
   ]},
   {id:"opportunities",label:{en:"Opportunities",sw:"Fursa",fr:"Opportunités"},links:section("work-with-us").children}
@@ -101,8 +103,8 @@ export const headerMenus: {id:string; label:Entry["label"]; links:Entry[]}[] = [
 export const headerActions = ["contact", "donate"].map(section);
 export function activeLink(path:string){
   if(/^work-with-us\/(tenders|consultancies)(\/|$)/.test(path))return "work-with-us/procurement";
-  if(path==="what-we-do/partnerships"||path==="what-we-do/safeguarding"||path==="who-we-are/leadership-governance")return path;
-  if(path==="impact/annual-reports"||path.startsWith("impact/annual-reports/")||path==="media/newsletters")return "media/publications";
+  if(path==="what-we-do/our-approach"||path==="what-we-do/partnerships"||path==="what-we-do/safeguarding"||path==="who-we-are/leadership-governance")return path;
+  if(path==="impact/annual-reports"||path.startsWith("impact/annual-reports/"))return "media/publications";
   if(path==="media/video-gallery")return "media/photo-gallery";
   if(path.startsWith("media/events"))return "media/news";
   return [...headerMenus.flatMap(menu=>menu.links),...headerActions].find(x=>path===x.path||path.startsWith(x.path+"/"))?.path;

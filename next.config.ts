@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
         { key: "Content-Security-Policy", value: [
           "default-src 'self'", "base-uri 'self'", "object-src 'none'", "frame-ancestors 'none'",
           "form-action 'self'", "img-src 'self' data: blob:", "font-src 'self' data:",
-          "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
+          "frame-src https://www.google.com https://www.youtube-nocookie.com https://player.vimeo.com",
           "style-src 'self' 'unsafe-inline'", "script-src 'self' 'unsafe-inline'" +
             (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
           process.env.NODE_ENV === "development" ? "connect-src 'self' ws: wss:" : "connect-src 'self'"

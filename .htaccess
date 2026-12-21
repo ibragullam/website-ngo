@@ -1,0 +1,2 @@
+# Never serve project files through XAMPP's default htdocs directory.
+Require all denied

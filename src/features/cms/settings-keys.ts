@@ -3,8 +3,6 @@ export const settingsKeys = [
   "siteUrl",
   "seoTitle",
   "seoDescription",
-  "contactEmail",
-  "contactPhone",
   "facebookUrl",
   "instagramUrl",
   "linkedinUrl",

@@ -1,13 +1,13 @@
 import type {ReactNode} from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {ArrowRight,Leaf,Landmark,Blocks,School,Sun,Globe2,Flower,BookOpen} from "lucide-react";
+import {ArrowRight} from "lucide-react";
 import type {Locale} from "@/lib/locales";
 import {urlFor,entry} from "@/lib/navigation";
 import {FeatureHero} from "./feature-hero";
 import {Library} from "./library";
 import {FieldMap} from "./field-map";
-import {Metrics} from "./metrics";
+import {Impact} from "@/features/impact/section";
 import * as data from "@/data/demo";
 import {demoMode} from "@/config/demo";
 
@@ -18,13 +18,6 @@ function Band({heading,href,label,children,tint=false}:{heading:string;href:stri
       {children}
     </div>
   </section>;
-}
-function Partners(){
-  return <><p className="proof">Demo · Fictional partner identities</p>
-    <div className="partner-wall">{data.partners.map((p,i)=>{
-      const Icon=[Leaf,Landmark,Blocks,School,Sun,Globe2,Flower,BookOpen][i];
-      return <span key={p}><Icon size={30}/>{p}</span>
-    })}</div></>;
 }
 function Organization({locale}:{locale:Locale}){
   return <section className="ed-band site-container ed-org" lang="en">
@@ -40,10 +33,7 @@ export function PreviewHome({locale,newsEnabled}:{locale:Locale;newsEnabled:bool
   const url=(p:string)=>urlFor(locale,p);
   return <div lang="en">
     <FeatureHero slides={data.slideCopy[locale]} locale={locale}/>
-    <div className="site-container metric-intro">
-      <Metrics rows={data.metrics.slice(0,4)}/>
-      <div><p className="proof">Demo · Fictional figures</p><Link href={url("impact")} className="ed-more">Explore our impact <ArrowRight size={17}/></Link></div>
-    </div>
+    <Impact l={locale} position="After hero"/>
     <Organization locale={locale}/>
     <Band heading="What we do" href={url("what-we-do")} label="Programs & approach" tint>
       <Library preview locale={locale} compact title="Programs" items={data.programs.slice(0,4)}/>
@@ -55,13 +45,14 @@ export function PreviewHome({locale,newsEnabled}:{locale:Locale;newsEnabled:bool
     <Band heading="Stories of change" href={url("impact/success-stories")} label="More success stories">
       <Library preview locale={locale} compact story title="Stories" items={data.stories.slice(0,3)}/>
     </Band>
+    <Impact l={locale} position="Before news"/>
     {newsEnabled&&<Band heading="News & events" href={url("media/news")} label="All news & events" tint>
       <Library preview locale={locale} compact title="News" items={[data.news[0],data.events[0],data.news[1]]}/>
     </Band>}
     <Band heading="Media & resources" href={url("media")} label="Explore the library" tint>
       <Library preview locale={locale} compact title="Resources" items={[data.resources[0],data.resources[5],data.resources[11],data.gallery[9]]}/>
     </Band>
-    <Band heading="Our partners" href={url("what-we-do/partnerships")} label="Explore partnerships"><Partners/></Band>
+    <Impact l={locale} position="Before contact"/>
   </div>;
 }
 
@@ -97,15 +88,14 @@ export async function PreviewSection({path,locale}:{path:string;locale:Locale}){
       <div className="ed-steps">{[["Mission","Help local producers build viable businesses."],["Vision","Communities where everyone can earn a living on their own terms."],["Values","Listen first, share decisions and account for every contribution."]].map(([t,s])=><div key={t}><h3>{t}</h3><p>{s}</p></div>)}</div>
       <ol className="timeline"><li>2016 · Neighbours form a savings circle</li><li>2020 · Mentors open a practice workshop</li><li>2025 · Producers organize a shared market day</li></ol></>}
     {path==="who-we-are/leadership-governance"&&<p>An independent board reviews the director’s plans. Program, finance, learning and partnership leads report to the director.</p>}
-    {path==="what-we-do/partnerships"&&<><h2>Working together</h2><p>Examples include hosting a workshop, mentoring a new business or supporting research.</p><Partners/></>}
+
     {path==="what-we-do/safeguarding"&&<p>Reporting channel placeholder · No reports can be filed here. Do not enter personal details.</p>}
     {path==="what-we-do"&&<ol className="timeline"><li>01 · Listen to producers</li><li>02 · Test ideas together</li><li>03 · Track outcomes</li></ol>}
-    {impact&&<><Metrics rows={data.metrics} charts/>
+    {impact&&<>
       <h3>Projects by stage · sample portfolio</h3>{["Ongoing","Completed"].map(status=>{
         const count=data.projects.filter(p=>p.status===status).length;
         return <label key={status}>{status} · {count} / {data.projects.length}<progress value={count} max={data.projects.length}/></label>
       })}</>}
-    {path==="projects/locations"&&<FieldMap projects={data.projects}/>}
     {list&&<Library preview locale={locale} items={list} title={entry(path)?.label[locale]||path}/>}
     {projects&&path!=="projects/locations"&&<FieldMap projects={data.projects}/>}
   </div></section>;

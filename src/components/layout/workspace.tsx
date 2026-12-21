@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Globe, MessagesSquare, ChartColumn, Search, ArrowUpRight, Bell, BriefcaseBusiness, ChevronDown, ChevronRight, ClipboardList, FileImage,
-  FileText, Folder, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, PanelsTopLeft, Plus, Settings, Tags, Users, X } from "lucide-react";
+  BookOpen, FileText, Folder, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, PanelsTopLeft, Plus, Settings, Tags, Users, X } from "lucide-react";
 import { logoutAction } from "@/app/admin/actions";
 import { SiteBrandLogo } from "@/components/site/site-brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -13,11 +13,16 @@ import { ThemeToggle } from "@/components/theme-toggle";
 const entries = {
   overview: ["/admin/dashboard","Dashboard",LayoutDashboard],
   website:["/admin/website","Website overview",Globe],
+  contactSettings:["/admin/website/contact-settings","Contact details",Settings],
+  inbox:["/admin/contact-messages","Contact messages",MessagesSquare],
   engagement:["/admin/engagement","Contact channels",MessagesSquare],
   seo:["/admin/seo","Search visibility",Search],
   reports:["/admin/procurement/reports","Notice reports",ChartColumn],
   procurement:["/admin/cms/procurement","Opportunities",BriefcaseBusiness],
   studio:["/admin/cms/studio","Homepage & appearance",PanelsTopLeft],
+  training:["/admin/content/training-modules","Training Modules",BookOpen],
+  impactStats:["/admin/content/impact-statistics","Impact Statistics",LayoutDashboard],
+  partners:["/admin/content/partners","Partnerships",Users],
   library:["/admin/cms/library","Content & reviews",Folder],
   posts: ["/admin/cms/posts","Posts",FileText],
   pages: ["/admin/cms/pages","Pages",PanelsTopLeft],
@@ -52,8 +57,8 @@ export function Workspace({ children, name, organization, email, cms, permission
   const groups:Group[] = [];
   if(can("cms:read")){
     groups.push({title:"Overview",keys:["overview"]});
-    groups.push({title:"Website management",keys:can("cms:settings")?["website","studio"]:["website"]});
-    groups.push({title:"Content management",keys:can("cms:manage")?["library","pages","posts","media","categories","tags"]:["library","pages","posts","media"]});
+    groups.push({title:"Website management",keys:can("cms:settings")?["website","studio","contactSettings"]:["website"]});
+    groups.push({title:"Content management",keys:can("cms:manage")?["library","pages","posts","media","categories","tags","partners","impactStats","training"]:["library","pages","posts","media"]});
   }
   if(can("recruitment:read")){
     const keys:Key[]=["hiring","jobs","applications"];
@@ -62,7 +67,7 @@ export function Workspace({ children, name, organization, email, cms, permission
   }
   if(can("procurement:read"))groups.push({title:"Procurement management",keys:["procurement","reports"]});
   if(can("cms:read")){
-    if(can("cms:settings"))groups.push({title:"Engagement",keys:["engagement"]});
+    if(can("cms:settings"))groups.push({title:"Engagement",keys:["engagement","inbox"]});
     groups.push({title:"SEO & marketing",keys:["seo"]});
     if(can("cms:users"))groups.push({title:"Users & security",keys:["users"]});
     if(can("cms:settings"))groups.push({title:"System administration",keys:can("cms:users")?["settings","health"]:["settings"]});

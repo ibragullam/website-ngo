@@ -1,6 +1,7 @@
+import {ContactPreview} from "@/features/contact/public";
 import {theme,tokens,menus} from "@/features/cms/design";
 import {parse} from "@/features/cms/blocks";
-import {Blocks} from "@/components/cms/blocks";
+import {PartnerBlocks} from "@/features/partners/section";
 import {prisma} from "@/lib/prisma";
 import {findCmsOrganizationId} from "@/features/cms/shared";
 import {pages} from "@/lib/public-content";
@@ -70,6 +71,7 @@ async function ConfiguredSiteLayout({
   messages: SiteMessages; homepage?:boolean;path?:string; title?:string; fallbackPath?:string;
 }) {
   const [settings,demo,records] = await Promise.all([getPublicCmsSettings(),demoMode(),pages(locale)]);
+  const c=settings.contact;
   const live=demo?null:await prisma.cmsSetting.findUnique({where:{organizationId_key:{organizationId:await findCmsOrganizationId(),key:"design:"+locale}}});
   const design=theme.safeParse(live?.value).data;
   const custom=design?.custom&&homepage?parse(design.content):null;
@@ -84,7 +86,7 @@ async function ConfiguredSiteLayout({
       {design?.icon&&<link rel="icon" href={design.icon}/>}
       <SiteHeader design={design?{utility:design.utility,toggle:design.toggle,language:design.language}:undefined} groups={menus(design,locale)}
         locale={locale}
-        demo={demo} social={socialLinks} phone={settings.contactPhone} email={settings.contactEmail} office={settings.officeLocation}
+        demo={demo} social={socialLinks} phone={c.showPhone?c.phone:undefined} email={c.showEmail?c.email:undefined} office={c.showCity?settings.officeLocation:undefined} directions={c.directions}
         fallbackPath={fallbackPath} logoUrl={settings.logoUrl}
         messages={messages}
         websiteName={settings.websiteName}
@@ -98,12 +100,11 @@ async function ConfiguredSiteLayout({
               <p>{maintenanceCopy[locale].description}</p>
             </div>
           </section>
-        ) : <><PageIdentity locale={locale} path={path} title={title}/>{custom?<Blocks items={custom}/>:children}<CrossLinks path={path} locale={locale}/>{demo&&["who-we-are/about-us","what-we-do/programs","work-with-us/careers"].includes(path)&&<PreviewSection path={path} locale={locale}/>}</>}
+        ) : <><PageIdentity contact={c} locale={locale} path={path} title={title}/>{custom?<PartnerBlocks l={locale} items={custom}/>:children}<CrossLinks path={path} locale={locale}/>{homepage&&c.home&&<ContactPreview c={c} l={locale}/>}{demo&&["who-we-are/about-us","what-we-do/programs","work-with-us/careers"].includes(path)&&<PreviewSection path={path} locale={locale}/>}</>}
       </main>
       <SiteFooter groups={menus(design,locale)}
         legal={records.filter(r=>["privacy-policy","terms-of-use"].includes(r.slug))}
-        contactEmail={settings.contactEmail}
-        contactPhone={settings.contactPhone}
+        contact={c}
         locale={locale}
         logoUrl={settings.logoUrl}
         messages={{...messages.footer,description:design?.description||messages.footer.description,copyright:design?.copyright||messages.footer.copyright}}

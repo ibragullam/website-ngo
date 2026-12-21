@@ -1,0 +1,56 @@
+.ally-show,.ally-directory,.ally-invite{padding-block:clamp(3rem,6vw,6rem);color:var(--ink);overflow-wrap:anywhere;container-type:inline-size}
+.ally-show{text-align:center;background:var(--paper)}
+.ally-show[data-style=Tint]{background:var(--tint)}
+.ally-show[data-style=Navy],.ally-invite{background:#102947;color:white;--ink:white;--body-text:#d9e6ef;--link:#78ddff;--paper:#163556}
+.ally-show>.site-container{max-width:1320px;margin:auto}
+.ally-heading{margin:auto;max-width:760px}
+.ally-heading p,.ally-card span{font-size:.78rem;letter-spacing:.14em;font-weight:750;text-transform:uppercase;color:var(--link)}
+.ally-heading h2,.ally-invite h2{font:750 clamp(1.85rem,4cqw,3.2rem)/1.12 var(--display,sans-serif);letter-spacing:-.035em;margin:.7rem auto 1rem;color:inherit}
+.ally-heading div,.ally-invite p{color:var(--body-text);font-size:1.08rem;line-height:1.7;max-width:620px;margin:auto}
+.ally-reel{margin:1.5rem auto 0;max-width:1320px}
+.ally-window{mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);overflow:hidden;padding:22px 0 30px}
+.ally-window .ally-belt{display:flex;width:max-content;animation:ally-slide var(--ally-duration,36s) linear infinite}
+.ally-window .ally-group{display:flex;gap:var(--ally-gap);padding-right:var(--ally-gap)}
+.ally-window .ally-tile{width:var(--ally-width,230px)}
+.ally-window .ally-belt[data-flow=Right]{animation-direction:reverse}
+.ally-window .ally-belt[data-paused=true],.ally-reel:has(:focus-visible) .ally-belt{animation-play-state:paused}
+@media(hover:hover){.ally-window:hover .ally-belt{animation-play-state:paused}}
+@keyframes ally-slide{to{transform:translateX(-50%)}}
+.ally-tile,.ally-card{border:1px solid #8299b433;box-shadow:0 7px 20px #12395c0c;border-radius:16px;overflow:hidden;background:white;transition:transform .3s,box-shadow .3s}
+.ally-logo{position:relative;background:white;height:138px;border:22px solid white}
+.ally-logo img{transition:transform .3s}
+.ally-tile:hover,.ally-card:hover{transform:translateY(-4px);box-shadow:0 12px 26px #12395c20}
+.ally-tile:hover img,.ally-card:hover img{transform:scale(1.04)}
+.ally-static .ally-group,.ally-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ally-gap,24px);margin-top:2rem}
+[data-layout=Strip] .ally-group{grid-template-columns:repeat(6,minmax(0,1fr))}
+[data-layout=Strip] .ally-logo{height:94px;border-width:12px}
+.ally-card{text-align:left;background:var(--paper)}
+.ally-card>.ally-logo{height:176px;border-width:32px}
+.ally-card>div+div{padding:24px}
+.ally-card h3{font-size:1.3rem;line-height:1.25;margin:.55rem 0}
+.ally-card p,.ally-card details{margin-top:.8rem;white-space:pre-line}
+.ally-card summary{cursor:pointer}
+.ally-link,.ally-card a,.ally-invite a,.ally-pause{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;color:var(--link);font-weight:700;min-height:44px}
+.ally-link,.ally-card a{margin-top:1rem;background:linear-gradient(currentColor,currentColor) bottom left/0 2px no-repeat;transition:background-size .3s}
+.ally-link:hover,.ally-card a:hover{background-size:100% 2px}
+.ally-tabs,.ally-invite>.site-container,.ally-tools{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.ally-pause,.ally-tabs button,.ally-tools :is(a,button){border:1px solid #8a9eb877;border-radius:30px;padding:.65rem 1.15rem;cursor:pointer;min-height:44px;font-weight:600}
+.ally-tabs button[aria-pressed=true],.ally-tools button,.ally-tools a:hover{background:#075d83;color:white}
+.ally-invite>.site-container{justify-content:space-between;gap:2rem}
+.ally-invite h2{max-width:620px}
+.ally-invite a{display:flex;justify-content:start;color:white}
+.ally-invite a:first-child{background:#fff;color:#10375c;padding:14px 22px;border-radius:30px;justify-content:center;margin-bottom:10px}
+.ally-invite a:hover{text-decoration:underline}
+.ally-admin{display:grid;gap:18px;min-width:0;padding:18px}
+.ally-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+.ally-fields label{display:grid;gap:6px;align-content:start}
+.ally-fields :is(input,textarea,select){width:100%;min-width:0;border:1px solid #879db88c;padding:.6rem;border-radius:8px;background:var(--paper)}
+.ally-admin .site-container{width:96%;margin:auto}
+@container(max-width:950px){.ally-cards,.ally-static .ally-group{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:620px){.ally-cards{grid-template-columns:1fr}.ally-logo{height:112px;border-width:14px}.ally-tabs{gap:6px}.ally-tabs button{font-size:.85rem;padding:8px 12px}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes ally-in{from{opacity:0;transform:translateY(14px)}}
+ .ally-heading,.ally-reel,.ally-link{animation:ally-in .5s backwards}
+ .ally-reel{animation-delay:.1s}.ally-link{animation-delay:.2s}
+}
+@media(prefers-reduced-motion:reduce){.ally-show *,.ally-directory *{animation:none!important;transition:none!important;transform:none!important}}

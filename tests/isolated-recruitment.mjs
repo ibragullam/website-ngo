@@ -58,6 +58,8 @@ cpSync("next.config.ts",join(qaRoot,"next.config.ts"));
 for(const name of ["startup.ts","runtime.ts"]) cpSync(join("src","config",name),join(qaRoot,"src","config",name));
 mkdirSync(join(qaRoot,"public"),{recursive:true});
 cpSync("public/hand-in-hand-east-africa-logo-on-dark.png",join(qaRoot,"public","hand-in-hand-east-africa-logo-on-dark.png"));
+for(const asset of ["hero-cheetah.jpg","hero-savannah-herd.jpg","hero-savannah-safari.jpg","mission-community-children.jpg"]) cpSync("public/"+asset,join(qaRoot,"public",asset));
+cpSync("public/images/partners",join(qaRoot,"public/images/partners"),{recursive:true});
 cpSync("public/hero-community.jpg",join(qaRoot,"public","hero-community.jpg"));
 cpSync("public/hand-in-hand-east-africa-logo.png",join(qaRoot,"public","hand-in-hand-east-africa-logo.png"));
 cpSync("package.json",join(qaRoot,"package.json"));
@@ -242,6 +244,9 @@ try {
   }
   assert.equal((await updateSlug("project-manager")).status,409);
   console.log("Duplicate, reserved, historical URLs and direct follow-up redirects passed");
+  if(process.env.IMPACT_TESTS==="1")await (await import("./impact-admin.mjs")).auditImpact({base,staff,user});
+    if(process.env.PARTNER_TESTS==="1")await (await import("./partners-admin.mjs")).auditPartners({base,staff,user});
+  if(process.env.CONTACT_TESTS==="1")await (await import("./contact-admin.mjs")).auditContact({base,staff,user,id,org,sql,json});
   if(process.env.STAFF_TESTS==="1")await (await import("./staff-access.mjs")).auditStaff({base,staff,user,org,login,call,sql,appId,password});
   if(process.env.CONSOLE_TESTS==="1"||process.env.PROCUREMENT_TESTS==="1"){
     const reviewerId=randomUUID(),identifier=reviewerId+"@example.invalid";

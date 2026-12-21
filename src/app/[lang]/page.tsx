@@ -1,10 +1,11 @@
+import {Approach} from "@/components/site/approach";
+import {HomePartners} from "@/features/partners/section";
 import {demoMode} from "@/config/demo";
 import {PublishedHighlights} from "@/components/site/collections";
 import {PreviewHome} from "@/components/site/editorial";
-import {Metrics} from "@/components/site/metrics";
+import {Impact} from "@/features/impact/section";
 import {seo} from "@/lib/seo";
 import {
-  ArrowDown,
   ArrowRight,
   BadgeCheck,
   BookOpen,
@@ -58,7 +59,7 @@ export default async function HomePage({
   const messages = getMessages(locale);
   const copy = messages.home;
   const settings = await getPublicCmsSettings();
-  if(await demoMode())return <SiteLayout locale={locale} messages={messages}><PreviewHome locale={locale} newsEnabled={settings.newsSectionEnabled}/></SiteLayout>;
+  if(await demoMode())return <SiteLayout locale={locale} messages={messages}><PreviewHome locale={locale} newsEnabled={settings.newsSectionEnabled}/><HomePartners l={locale}/></SiteLayout>;
   let newsItems: NewsUpdateItem[] = [];
   if (settings.newsSectionEnabled) {
     const organizationId = await findCmsOrganizationId();
@@ -129,20 +130,15 @@ export default async function HomePage({
           </div>
           <div className="hero-frame"><HeroPhotoCarousel /></div>
         </div>
-        <div className="site-container impact-strip">
-            <Metrics rows={copy.stats.map(s=>[s.value,s.label])}/>
-          <a className="site-scroll-cue" href="#areas-of-work">
-            <ArrowDown aria-hidden="true" className="size-4" />
-            <span>{copy.scrollCue}</span>
-          </a>
-        </div>
       </section>
+      <Impact l={locale} position="After hero"/>
 
       <section className="ed-band site-container ed-org">
         <Image src="/mission-community-children.jpg" width={840} height={560} sizes="(max-width:930px) 90vw, 46vw" alt={messages.about.storyArt}/>
         <div><p className="kicker">{messages.about.eyebrow}</p><h2>{messages.about.storyTitle}</h2>
           <p>{messages.about.description}</p><Link className="ed-more" href={`/${locale}/who-we-are`}>{copy.aboutCta}<ArrowRight/></Link></div>
       </section>
+      <Approach locale={locale} home/>
       <section className="site-section" id="areas-of-work">
         <div className="site-container">
           <div className="site-section-heading">
@@ -232,7 +228,10 @@ export default async function HomePage({
         </div>
       </section>
 
+      <HomePartners l={locale} position="Before highlights"/>
       <PublishedHighlights locale={locale}/>
+      <Impact l={locale} position="Before news"/>
+      <HomePartners l={locale} position="Before news"/>
       {settings.newsSectionEnabled ? (
         <NewsUpdatesSection
           items={newsItems}
@@ -241,6 +240,7 @@ export default async function HomePage({
         />
       ) : null}
 
+      <HomePartners l={locale} position="Before team"/>
       <section className="site-section site-team-section">
         <div className="site-container">
           <div className="site-team-heading">
@@ -268,6 +268,8 @@ export default async function HomePage({
         </div>
       </section>
 
-    </SiteLayout>
+      <HomePartners l={locale} position="Before contact"/>
+      <Impact l={locale} position="Before contact"/>
+          </SiteLayout>
   );
 }

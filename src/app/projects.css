@@ -1,0 +1,52 @@
+.portfolio-cover{position:relative;isolation:isolate;background:#112d47;color:white}
+.portfolio-cover img{object-fit:cover;object-position:50% 42%;z-index:-2}
+.portfolio-cover::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#09253ff7 0%,#09253fe8 26%,#09253fbd 45%,#09253f12 82%)}
+.portfolio-cover>.site-container{padding-block:clamp(48px,5vw,88px)}
+.portfolio-cover span{display:flex;align-items:center;gap:12px;text-transform:uppercase;font:700 .8rem/1.5 var(--inter),sans-serif;letter-spacing:.14em}
+.portfolio-cover span:before{content:"";width:34px;height:3px;background:#6fd4fa}
+.public-site .portfolio-cover h1{color:white;font:800 clamp(2.65rem,5.2vw,5.7rem)/1.12 var(--jakarta),sans-serif;letter-spacing:-.05em;margin:12px 0 18px}
+.portfolio-cover p{font-size:clamp(1rem,1.35vw,1.22rem);line-height:1.65;color:white;max-width:min(46%,540px);margin:0 0 26px}
+.portfolio-cover a,.portfolio-heading a{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:40px;min-height:44px;font-weight:700;line-height:1.3}
+.portfolio-cover a{background:white;color:#123d63;padding:15px 22px}
+.portfolio-cover a:hover{background:#d5eeff}
+.directory:has(.ngo-projects){grid-template-columns:minmax(0,1fr);padding-top:clamp(30px,4vw,60px)}
+.portfolio-heading,.portfolio-heading nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.portfolio-heading h2{font:800 clamp(1.65rem,2.4vw,2.3rem)/1.15 var(--jakarta),sans-serif;letter-spacing:-.04em;color:var(--strong);margin:0}
+.portfolio-heading nav{justify-content:start;gap:8px}
+.portfolio-heading a{font-size:.87rem;color:var(--link);background:var(--paper);padding:10px 15px;border:1px solid var(--hairline)}
+.portfolio-heading a:hover{background:var(--tint);border-color:var(--link)}
+.ngo-projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2vw,32px);padding:0;margin:0;list-style:none}
+.ngo-projects li{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:var(--paper);border:1px solid var(--hairline);box-shadow:0 6px 24px #0e2c4b0b;scroll-margin-top:145px;overflow-wrap:anywhere}
+.portfolio-photo{position:relative;isolation:isolate;aspect-ratio:1.62;overflow:hidden;background:var(--tint)}
+.portfolio-photo img{object-fit:cover;z-index:-2}
+.portfolio-photo:has(small)::after{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(transparent,#031b30ed);z-index:-1}
+.portfolio-photo>span{position:absolute;top:16px;left:16px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:#143b59;font:800 .9rem var(--jakarta),sans-serif;box-shadow:0 2px 12px #0002}
+.portfolio-photo small{position:absolute;left:6%;bottom:16px;right:5%;display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:650;line-height:1.4;color:white}
+.portfolio-photo svg,.portfolio-credit svg{flex:none}
+.ngo-projects li h2{font:750 clamp(1.18rem,1.5vw,1.48rem)/1.34 var(--jakarta),sans-serif;letter-spacing:-.025em;color:var(--strong);margin:22px 6% 26px;text-wrap:pretty}
+.ngo-projects li a{margin:auto 6% 0;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--link);font-weight:700;font-size:.96rem;min-height:68px;border-top:1px solid var(--hairline)}
+.ngo-projects li a::after{content:"";position:absolute;inset:0}
+.ngo-projects li a svg{box-sizing:content-box;padding:9px;background:var(--tint);border-radius:50%;flex:none}
+.ngo-projects li:is(:target,:focus-within,:hover){border-color:var(--link);box-shadow:0 14px 35px #0b38581a}
+.ngo-projects li:focus-within{outline:3px solid var(--link);outline-offset:3px}
+.ngo-projects li:is(:hover,:focus-within) a svg{background:#215989;color:white}
+.portfolio-credit{display:flex;align-items:baseline;gap:10px;margin:0;color:var(--quiet);font-size:.9rem}
+.portfolio-credit svg{align-self:flex-start;margin-top:3px}
+#enquiry{scroll-margin-top:125px}
+@media(prefers-reduced-motion:no-preference){
+.ngo-projects li,.ngo-projects li a svg{transition:transform .28s,background-color .28s,border-color .28s,box-shadow .28s}
+.portfolio-photo img{transition:transform .5s}
+.ngo-projects li:hover{transform:translateY(-4px)}
+.ngo-projects li:hover img{transform:scale(1.04)}
+}
+@media(max-width:980px){.ngo-projects{grid-template-columns:repeat(2,minmax(0,1fr))}.portfolio-cover p{max-width:65%}.portfolio-cover::before{background:linear-gradient(90deg,#09253ff2,#09253fc9 55%,#09253f4d)}}
+@media(max-width:640px){
+.ngo-projects{grid-template-columns:1fr}
+.portfolio-cover>.site-container{padding:165px 0 32px}
+.portfolio-cover img{object-position:center top;height:65%!important}
+.portfolio-cover::before{background:linear-gradient(transparent 0%,#112d4733 15%,#112d47ed 40%,#112d47 64%)}
+.portfolio-cover p{max-width:none}
+.portfolio-heading nav{gap:2px 14px}
+.portfolio-heading a{background:none;border:0;padding:6px 0}
+}
+.gunvor-profile h2{font:750 clamp(1.5rem,3vw,2rem)/1.25 var(--jakarta),sans-serif;color:var(--strong);margin:32px 0 16px}.gunvor-profile p{max-width:76ch;line-height:1.8;font-size:1.1rem;color:var(--body-text);margin-bottom:14px}.gunvor-meta,.gunvor-meta span{display:flex;align-items:center;gap:10px;color:var(--link);font-weight:650}.gunvor-meta{gap:16px 36px;flex-wrap:wrap}.gunvor-profile ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:20px;list-style:none;padding:0;margin:0 0 34px}.gunvor-profile li{padding:26px;display:grid;gap:12px;color:var(--ink);background:var(--tint);border:1px solid var(--hairline);border-radius:18px}.gunvor-profile li svg{color:var(--link)}.gunvor-profile strong{font:800 2.3rem/1.1 var(--jakarta),sans-serif;color:var(--strong)}

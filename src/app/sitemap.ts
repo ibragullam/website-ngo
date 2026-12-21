@@ -1,3 +1,5 @@
+import {projects} from "@/lib/project-directory";
+import {editions} from "@/features/newsletters/catalog";
 import {notices} from "@/features/procurement/data";
 import {demoMode} from "@/config/demo";
 import type {MetadataRoute} from "next";
@@ -19,6 +21,8 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
     const rows=await pages(locale);
     const posts=await prisma.cmsPost.findMany({where:{organizationId,locale,...published()},select:{slug:true,updatedAt:true}});
     const map=new Map<string,Date|undefined>();
+    for(const p of projects)if(p.path)map.set(p.path,undefined);
+    for(const issue of editions)map.set("media/newsletters/"+issue.slug,undefined);
     for(const {path} of entries)if(builtIn.has(path)||related(path,rows).length)map.set(path,undefined);
     for(const row of rows)if(validPageSlug(row.slug))map.set(pagePath(row.slug),row.updatedAt);
     for(const n of await notices(locale,false,Date.now()))if(!n.legacy)map.set("work-with-us/procurement/"+n.slug,new Date(n.publish));

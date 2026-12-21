@@ -1,6 +1,6 @@
 # Notification delivery
 
-Existing SMTP flows cover recruitment decisions, HR review and vacancy confirmations and digests. Local tests use the temporary SMTP capture server in isolated-recruitment.mjs with synthetic addresses. No real delivery was attempted. Contact drafts are local. No general password reset, procurement notification, CMS notification or marketing delivery workflow was verified. Do not promise those services.
+Existing SMTP flows cover recruitment decisions, HR review and vacancy confirmations and digests. Local tests use the temporary SMTP capture server in isolated-recruitment.mjs with synthetic addresses. No real delivery was attempted. Contact submissions go to the internal inbox. The demo draft remains local. No general password reset, procurement notification, CMS notification or marketing delivery workflow was verified. Do not promise those services.
 
 Demo and staging block outbound notifications. Keep EMAIL_NOTIFICATIONS_ENABLED=false outside the approved delivery environment. For live approval specify SMTP_HOST, SMTP_USER, SMTP_PASS, SMTP_PORT 465 or 587, SITE_NAME, FROM_EMAIL, HR_EMAIL and both origin URLs. TLS is implicit on 465 and required on 587. Recipient and sender fields are validated. Text alternatives and escaped template fields reduce rendering risk. Test actual mobile and desktop clients on the approved provider. Confirm SPF sender authorization, DKIM signing, DMARC alignment and verified identities before activation.
 

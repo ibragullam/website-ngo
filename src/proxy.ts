@@ -1,3 +1,5 @@
+import {projects} from "@/lib/project-directory";
+import {editions} from "@/features/newsletters/catalog";
 import {hosted,requestAllowed} from "@/config/runtime";
 import {localPreview} from "@/config/demo";
 import {NextResponse,type NextRequest} from "next/server";
@@ -27,7 +29,8 @@ async function check(req:NextRequest){
     const {notices}=await import("@/features/procurement/data");
     return (await notices(lang,localPreview(req.headers.get("host")),Date.now(),slug)).length?NextResponse.next():missing(lang);
   }
-  if(entry(path)&&path!=="staff-hub")return NextResponse.next();
+  if(path.startsWith("media/newsletters/"))return editions.some(e=>path==="media/newsletters/"+e.slug)?NextResponse.next():missing(lang);
+  if(projects.some(p=>p.path===path)||(entry(path)&&path!=="staff-hub"))return NextResponse.next();
   function move(path:string){
     const configured=new URL(process.env.SITE_URL||process.env.AUTH_URL||"http://localhost:3000");
     const target=new URL(path,configured.origin);
@@ -59,7 +62,7 @@ async function check(req:NextRequest){
 export async function proxy(req:NextRequest){
   // The Next image optimizer fetches local public files with an empty header set.
   if(req.method==="GET" && !req.headers.has("host") &&
-     /^\/(?:(?:team|uploads\/cms|_next\/static\/media)\/)?[\w.-]+\.(?:jpe?g|png|webp|avif)$/i.test(req.nextUrl.pathname)) {
+     /^\/(?:(?:team|images\/partners|uploads\/cms|_next\/static\/media)\/)?[\w.-]+\.(?:jpe?g|png|webp|avif)$/i.test(req.nextUrl.pathname)) {
     return NextResponse.next();
   }
   const correlation=crypto.randomUUID();

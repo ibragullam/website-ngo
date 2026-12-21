@@ -9,6 +9,13 @@ import "./careers.css";
 import "./design.css";
 import "./editorial.css";
 import "./procurement.css";
+import "./contact.css";
+import "./partners.css";
+import "./impact.css";
+import "./newsletters.css";
+import "./projects.css";
+import "./approach.css";
+import "./training.css";
 
 const headings = localFont({ src: "../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2", variable: "--jakarta", weight: "200 800", display: "swap" });
 const body = localFont({ src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2", variable: "--inter", weight: "100 900", display: "swap" });

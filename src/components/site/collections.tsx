@@ -1,3 +1,4 @@
+import {projects,projectFor} from "@/lib/project-directory";
 import Link from "next/link";
 import type {Locale} from "@/lib/locales";
 import {entry,pagePath,urlFor} from "@/lib/navigation";
@@ -33,6 +34,7 @@ export async function PublishedHighlights({locale}:{locale:Locale}){
       <div className="collection-title"><span><Icon size={25} aria-hidden/></span><h2 id={"collection-"+i}>{entry(path)?.label[locale]}</h2></div>
       <p>{copy[i]}</p>
       <div className="collection-items">
+        {path==="projects"&&projects.filter(p=>!items.some(r=>projectFor(r)===p)).slice(0,3-items.length).map(p=><Link key={p.id} href={p.path?urlFor(locale,p.path):urlFor(locale,path)+"#"+p.id}><strong lang="en">{p.title}</strong><ArrowRight size={18} aria-hidden/></Link>)}
         {items.map(item=>{
           const page=features.find(x=>x.slug===item.slug);
           if(!page)return null;

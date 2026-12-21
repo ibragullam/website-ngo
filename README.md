@@ -1,5 +1,7 @@
 # Hand in Hand Eastern Africa — Multilingual site and careers portal
 
+[Website and administration user guide](docs/USER-GUIDE.md) · [Printable PDF](docs/NGO-User-Guide.pdf)
+
 The public website is available in English (default), Kiswahili, and French. Its admin CMS at `/admin` manages localized pages and news, media, site settings, and user roles. Recruitment remains available at `/admin/recruitment`, with candidate accounts, vacancy management, secure applications, AI-assisted screening, and staff review.
 
 ## Architecture
@@ -141,3 +143,5 @@ See [controlled release gates](docs/RELEASE-GATES.md) for required APP_ENV profi
 ## Final validation
 
 See the [production decision](docs/audit/PRODUCTION-READINESS-REPORT.md), [test ledger](docs/testing/FINAL-TEST-REPORT.md) and [recovery policy](docs/database/BACKUP-STRATEGY.md). Staff with both CMS settings and user permissions can open System administration → System health at /admin/health. Optional LAST_BACKUP_AT, LAST_RESTORE_TEST_AT and LAST_MAIL_TEST_AT accept operator-reported ISO timestamps. They do not certify health.
+
+See the [contact profile and private inbox guide](docs/CONTACT.md) for contact settings, directions and handling enquiries.

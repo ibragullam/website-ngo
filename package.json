@@ -13,7 +13,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "test": "tsx --test tests/recruitment-validation.test.ts tests/cms-markdown.test.tsx tests/procurement-status.test.mjs tests/readiness.test.ts tests/runtime.test.ts tests/advice.test.ts"
+    "test": "tsx --test tests/recruitment-validation.test.ts tests/cms-markdown.test.tsx tests/procurement-status.test.mjs tests/readiness.test.ts tests/runtime.test.ts tests/advice.test.ts tests/contact.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

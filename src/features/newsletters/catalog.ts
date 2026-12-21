@@ -1,0 +1,14 @@
+export const editions=[
+ {slug:"july-october-2026",period:"July – October 2026",title:"Beyond the Exhibition",feature:{page:10,label:"Tabitha’s journey to market"},intro:"In Babati, Tabitha John Gadie took her sunflower oil to market. Follow her journey from packaging a product to meeting buyers at Nane Nane.",cover:"photo-1-1.webp",alt:"An entrepreneur holds up a bottle of sunflower oil and patterned fabric at an exhibition.",chapters:[
+ [1,"Cover"],[2,"Contents"],[3,"From the Country Director"],[4,"Market linkages and business growth"],[6,"Nane Nane 2026"],[9,"Tabitha’s sunflower enterprise"],[16,"Saba Saba"],[19,"Product standards"],[20,"Kilimanjaro Day"],[22,"From Saba Saba to Kahama"],[23,"Connecting producers to buyers"],[27,"Commercial results"],[29,"Looking ahead"],[30,"With appreciation"]]},
+ {slug:"quarter-one-2026",period:"January – March 2026",title:"Amplifying Impact",feature:{page:4,label:"Christina’s poultry business"},intro:"Christina Mohamed doubled her flock from 200 to 400 chicks in Singida. Now she mentors other women starting poultry businesses.",cover:"photo-1-1.webp",alt:"A poultry farmer tends to chicks beside a feeder.",chapters:[
+ [1,"Cover"],[2,"From the Value Chain Manager"],[3,"Christina’s poultry enterprise"],[5,"Beekeeping"],[6,"Poultry enterprises"],[8,"Field visits and government engagement"],[11,"International Women’s Day"],[13,"On the radio"],[15,"Looking ahead"]]},
+ {slug:"2025-overview",period:"2025 overview",title:"Inspiring Hope, Dignity and Choice",feature:{page:4,label:"Batik makers of Mandewa"},intro:"In Mandewa Ward, twenty members of the Mshikamano Group are learning to make batik together. Explore their work alongside stories from farms and exhibitions.",cover:"photo-3-1.webp",alt:"Members of a batik group display patterned fabric outdoors.",chapters:[
+ [1,"Cover"],[2,"From the Country Director"],[3,"Batik in Singida"],[5,"Agricultural value chains"],[6,"Horticulture"],[7,"Poultry farming"],[8,"Nane Nane"],[10,"Poultry equipment"],[11,"Kuku Choma Festival"],[12,"Youth empowerment"],[13,"Looking ahead"]]}
+] satisfies {slug:string;period:string;title:string;feature:{page:number;label:string};intro:string;cover:string;alt:string;chapters:[number,string][]}[];
+
+export const words={
+ en:["Newsletters","Latest issue","Read issue","Download PDF","Earlier issues","pages","Contents","Page","Original page","English","All newsletters","Photos","Extracted text","Back to contents"],
+ sw:["Vijarida","Toleo jipya","Soma toleo","Pakua PDF","Matoleo yaliyopita","kurasa","Yaliyomo","Ukurasa","Ukurasa asili","Kiingereza","Vijarida vyote","Picha","Maandishi","Rudi kwenye yaliyomo"],
+ fr:["Lettres d’information","Dernière édition","Lire le numéro","Télécharger le PDF","Archives","pages","Sommaire","Page","Page originale","Anglais","Toutes les éditions","Photos","Texte extrait","Retour au sommaire"]
+};

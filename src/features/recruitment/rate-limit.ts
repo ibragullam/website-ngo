@@ -33,6 +33,8 @@ async function cleanExpiredBuckets(now: Date) {
 export async function allowRecruitmentAttempt(
   bucket:
     | "staff-login"
+    | "contact-source"
+    | "contact-email"
     | "job-alert"
     | "candidate-login"
     | "candidate-register"

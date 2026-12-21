@@ -11,9 +11,9 @@ import {SiteBrandLogo} from "./site-brand-logo";
 import {isLocale,localeOptions,type Locale} from "@/lib/locales";
 import type {SiteMessages} from "@/lib/i18n";
 
-export function SiteHeader({groups=headerMenus,design,locale, messages, logoUrl, websiteName, fallbackPath, email,phone,office,social=[], demo=false}:{
+export function SiteHeader({groups=headerMenus,design,locale, messages, logoUrl, websiteName, fallbackPath, email,phone,office,directions,social=[], demo=false}:{
   groups?:typeof headerMenus;design?:{utility:boolean;language:boolean;toggle:boolean};locale:Locale; messages:SiteMessages; logoUrl?:string; websiteName?:string; fallbackPath?:string;
-  email?:string;phone?:string;office?:string;social?:{name:string;url:string}[];demo?:boolean;
+  email?:string;phone?:string;office?:string;directions?:string;social?:{name:string;url:string}[];demo?:boolean;
 }){
   const current=usePathname().split("/").slice(2).join("/");
   const selected=activeLink(current);
@@ -49,9 +49,9 @@ export function SiteHeader({groups=headerMenus,design,locale, messages, logoUrl,
       {demo?<span className="demo-flag">{{en:"Demo · Fictional content",sw:"Onyesho · Maudhui ya mfano",fr:"Démo · Contenu fictif"}[locale]}</span>:
         <Link href={urlFor(locale,"contact")}><Mail size={15}/>{messages.header.contact}</Link>}
       {email&&<a className="wide-detail" href={"mailto:"+email}><Mail size={14}/>{email}</a>}
-      {phone&&<a className="wide-detail" href={"tel:"+phone}><Phone size={14}/>{phone}</a>}
-      {office&&<span className="wide-detail"><MapPin size={14}/>{office}</span>}
-      {social.map(x=><a key={x.name} className="wide-detail" href={x.url}>{x.name}</a>)}
+      {phone&&<a className="wide-detail" href={"tel:"+phone.replace(/[^+0-9]/g,"")}><Phone size={14}/>{phone}</a>}
+      {office&&<a className="wide-detail" href={directions} target="_blank" rel="noreferrer"><MapPin size={14}/>{office}</a>}
+      {social.map(x=><a key={x.name} className="wide-detail utility-social" href={x.url}>{x.name}</a>)}
       {design?.language!==false&&<label><Globe2 size={15}/><select id="site-language" aria-label={messages.header.language} value={locale} onChange={e=>{
         const next=e.currentTarget.value;
         if(isLocale(next)){close();router.push(urlFor(next,fallbackPath??current)+(fallbackPath===undefined?window.location.search+window.location.hash:""))}
@@ -92,6 +92,10 @@ export function SiteHeader({groups=headerMenus,design,locale, messages, logoUrl,
         {headerActions.map(({path,label})=><Link key={path} href={urlFor(locale,path)}
           className={path==="donate"?"site-nav-cta":current===path?"is-active":""}
           aria-current={current===path?"page":undefined}>{label[locale]}</Link>)}
+        {drawer&&(phone||email)&&<div className="reach-mobile">
+          {phone&&<a href={"tel:"+phone.replace(/[^+0-9]/g,"")}><Phone size={17}/>{phone}</a>}
+          {email&&<a href={"mailto:"+email}><Mail size={17}/>{email}</a>}
+        </div>}
       </nav>
     </div>
   </header>;

@@ -329,8 +329,6 @@ export async function saveCmsSettings(
     siteUrl: httpUrl,
     seoTitle: z.string().trim().max(160),
     seoDescription: z.string().trim().max(300),
-    contactEmail: z.string().trim().email().max(254).or(z.literal("")),
-    contactPhone: z.string().trim().max(40),
     facebookUrl: httpUrl,
     instagramUrl: httpUrl,
     linkedinUrl: httpUrl,
@@ -342,8 +340,6 @@ export async function saveCmsSettings(
     siteUrl: formString(formData, "siteUrl"),
     seoTitle: formString(formData, "seoTitle"),
     seoDescription: formString(formData, "seoDescription"),
-    contactEmail: formString(formData, "contactEmail"),
-    contactPhone: formString(formData, "contactPhone"),
     facebookUrl: formString(formData, "facebookUrl"),
     instagramUrl: formString(formData, "instagramUrl"),
     linkedinUrl: formString(formData, "linkedinUrl"),
@@ -368,8 +364,6 @@ export async function saveCmsSettings(
     siteUrl: parsed.data.siteUrl,
     seoTitle: parsed.data.seoTitle,
     seoDescription: parsed.data.seoDescription,
-    contactEmail: parsed.data.contactEmail,
-    contactPhone: parsed.data.contactPhone,
     facebookUrl: parsed.data.facebookUrl,
     instagramUrl: parsed.data.instagramUrl,
     linkedinUrl: parsed.data.linkedinUrl,
@@ -512,7 +506,7 @@ export async function deleteCmsMedia(
     return actionError("Remove this image from featured content before deleting it.");
   }
   const refs={organizationId:principal.organizationId,content:{contains:media.storageKey}};
-  if(await prisma.cmsPage.count({where:refs})||await prisma.cmsPost.count({where:refs})||await prisma.cmsSetting.count({where:{organizationId:principal.organizationId,OR:[{value:{path:["icon"],equals:"/uploads/cms/"+media.storageKey}},{value:{path:["content"],string_contains:media.storageKey}},{value:{path:["featuredMediaId"],equals:id}}]}}))return actionError("Image in use by content, website settings or a revision.");
+  if(await prisma.cmsPage.count({where:refs})||await prisma.cmsPost.count({where:refs})||await prisma.cmsSetting.count({where:{organizationId:principal.organizationId,OR:[{value:{path:["draft","photo"],equals:"/uploads/cms/"+media.storageKey}},{value:{path:["live","photo"],equals:"/uploads/cms/"+media.storageKey}},{value:{path:["draft","logo"],equals:"/uploads/cms/"+media.storageKey}},{value:{path:["live","logo"],equals:"/uploads/cms/"+media.storageKey}},{value:{path:["icon"],equals:"/uploads/cms/"+media.storageKey}},{value:{path:["content"],string_contains:media.storageKey}},{value:{path:["featuredMediaId"],equals:id}}]}}))return actionError("Image in use by content, website settings or a revision.");
   const logoSetting = await prisma.cmsSetting.findUnique({
     where: {
       organizationId_key: {
