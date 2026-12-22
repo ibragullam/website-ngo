@@ -11,7 +11,7 @@
 .dispatch-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:var(--space-6)}
 .dispatch .dispatch-grid {margin-top:var(--space-8)}
 .dispatch-lead,.dispatch-card {border-radius:var(--panel);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow-wrap:anywhere}
-.dispatch-lead {background:var(--brand-indigo);color:white;--ring-color:var(--brand-on-dark)}
+.dispatch-lead {background:var(--brand-secondary);color:white;--ring-color:white;--brand-light:white;--brand-on-dark:white}
 .dispatch-card {background:var(--paper);color:var(--ink);border:1px solid var(--hairline);transition:box-shadow var(--lift),transform var(--lift)}
 .dispatch-photo {position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--tint)}
 .dispatch-photo img {object-fit:cover;transition:transform .55s var(--ease-out)}
