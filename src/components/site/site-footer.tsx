@@ -1,8 +1,9 @@
+import {TrafficChoice} from "@/features/traffic/choice";
 import {Address} from "@/features/contact/public";
 import {telephone,type Contact} from "@/features/contact/model";
 import {copy} from "@/features/contact/copy";
 import { ArrowUpRight, HeartHandshake } from "lucide-react";
-import {headerMenus,headerActions,urlFor} from "@/lib/navigation";
+import {entry,headerMenus,headerActions,urlFor} from "@/lib/navigation";
 import {destination} from "@/features/cms/design";
 import Link from "next/link";
 
@@ -16,8 +17,9 @@ export function SiteFooter({groups=headerMenus,
   logoUrl,
   websiteName,
   contact,
-  socialLinks, legal=[],
+  socialLinks, legal=[], traffic=false,
 }: {
+  traffic?:boolean;
   groups?:typeof headerMenus;
   legal?:{title:string;slug:string}[];
   locale: Locale;
@@ -62,12 +64,14 @@ export function SiteFooter({groups=headerMenus,
             {{en:"Staff Access",sw:"Ingia kama mtumishi",fr:"Accès du personnel"}[locale]}
           </Link>
           {socialLinks?.map(({ name, url }) => (
-            <a href={url} key={name} rel="noreferrer" target="_blank">{name}</a>
+            <a href={url} key={name} rel="noreferrer" target="_blank">{name} <ArrowUpRight aria-hidden size={15}/></a>
           ))}
         </div>
       </div>
       <div className="site-footer-bottom">
         <span>{messages.copyright}</span>
+        {traffic && <TrafficChoice locale={locale}/>}
+        <Link href={urlFor(locale,"site-map")}>{entry("site-map")!.label[locale]}</Link>
         {legal.map(item=><Link key={item.slug} href={urlFor(locale,item.slug)}>{item.title}</Link>)}
         <span className="site-footer-note">
           <HeartHandshake aria-hidden="true" className="size-4" />

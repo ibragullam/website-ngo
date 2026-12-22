@@ -1,3 +1,4 @@
+import {trafficMode} from "@/features/traffic/report";
 import {ContactPreview} from "@/features/contact/public";
 import {theme,tokens,menus} from "@/features/cms/design";
 import {parse} from "@/features/cms/blocks";
@@ -102,7 +103,7 @@ async function ConfiguredSiteLayout({
           </section>
         ) : <><PageIdentity contact={c} locale={locale} path={path} title={title}/>{custom?<PartnerBlocks l={locale} items={custom}/>:children}<CrossLinks path={path} locale={locale}/>{homepage&&c.home&&<ContactPreview c={c} l={locale}/>}{demo&&["who-we-are/about-us","what-we-do/programs","work-with-us/careers"].includes(path)&&<PreviewSection path={path} locale={locale}/>}</>}
       </main>
-      <SiteFooter groups={menus(design,locale)}
+      <SiteFooter traffic={!demo && !settings.maintenanceMode && trafficMode()!=="off"} groups={menus(design,locale)}
         legal={records.filter(r=>["privacy-policy","terms-of-use"].includes(r.slug))}
         contact={c}
         locale={locale}

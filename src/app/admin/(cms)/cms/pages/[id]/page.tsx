@@ -58,6 +58,7 @@ export default async function EditCmsPage({
           }))}
           values={{
             id: page.id,
+            version: page.updatedAt.toISOString(),
             title: page.title,
             slug: page.slug,
             locale: page.locale,

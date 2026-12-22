@@ -5,6 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-brand: var(--brand-primary);
+  --color-brand-indigo: var(--brand-indigo);
+  --color-donate: var(--brand-secondary);
+  --color-link: var(--link);
+  --color-success: var(--positive);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-family-sans);

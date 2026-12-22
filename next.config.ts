@@ -7,15 +7,30 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   cacheComponents: true,
   async redirects(){
-    const old = {about:"who-we-are/about-us",programs:"what-we-do/programs",careers:"work-with-us/careers",news:"media/news"};
+    const old = {
+      about:"who-we-are/about-us", "about-us":"who-we-are/about-us",
+      "mission-vision":"who-we-are/mission-vision",
+      programs:"what-we-do/programs", "our-approach":"what-we-do/our-approach",
+      partnerships:"what-we-do/partnerships", safeguarding:"what-we-do/safeguarding",
+      news:"media/news", newsletters:"media/newsletters",
+      careers:"work-with-us/careers", procurement:"work-with-us/procurement",
+    };
     const shortcuts = {"kuhusu-sisi":old.about,programu:old.programs,ajira:old.careers,habari:old.news,mawasiliano:"contact"};
     return [
-      ...Object.entries(old).map(([from,to])=>{
-        const tail=["careers","news"].includes(from)?"/:rest*":"";
-        return {source:"/:lang(en|sw|fr)/"+from+tail,destination:"/:lang/"+to+tail,permanent:true};
+      ...Object.entries(old).flatMap(([from,to])=>{
+        // Newsletter assets live under /newsletters/<issue>/<file>.
+        if (from === "newsletters") return ["", "/:issue"].flatMap(suffix => [
+          {source:"/:lang(en|sw|fr)/newsletters"+suffix,destination:"/:lang/"+to+suffix,permanent:true},
+          {source:"/newsletters"+suffix,destination:"/en/"+to+suffix,permanent:true},
+        ]);
+        const tail=["careers","news","procurement"].includes(from)?"/:rest*":"";
+        return [
+          {source:"/:lang(en|sw|fr)/"+from+tail,destination:"/:lang/"+to+tail,permanent:true},
+          {source:"/"+from+tail,destination:"/en/"+to+tail,permanent:true},
+        ];
       }),
       ...Object.entries(shortcuts).map(([from,to])=>({source:"/"+from,destination:"/en/"+to,permanent:true})),
-      {source:"/:section(who-we-are|what-we-do|projects|impact|work-with-us|media|contact|donate)/:rest*",destination:"/en/:section/:rest*",permanent:true},
+      {source:"/:section(site-map|who-we-are|what-we-do|projects|impact|work-with-us|media|contact|donate)/:rest*",destination:"/en/:section/:rest*",permanent:true},
     ];
   },
   async headers() {
@@ -46,7 +61,8 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     rules: {
-      "*.css": {
+      // Preserve CSS Modules scoping by transforming only the Tailwind entry.
+      "globals.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

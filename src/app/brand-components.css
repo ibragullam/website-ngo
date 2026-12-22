@@ -1,0 +1,157 @@
+﻿/* Shared component roles. Keep dark mode and editor-selected surfaces intact. */
+html:root {
+  --sidebar: var(--brand-indigo);
+  --sidebar-foreground: var(--brand-white);
+  --sidebar-accent: var(--brand-light);
+  --sidebar-accent-foreground: var(--brand-deep);
+  --sidebar-primary: var(--brand-primary);
+  --sidebar-primary-foreground: var(--brand-heading);
+  --sidebar-ring: var(--brand-on-dark);
+  --chart-1: var(--brand-readable);
+  --chart-2: var(--brand-action);
+  --chart-3: var(--brand-secondary);
+  --chart-4: var(--brand-indigo);
+  --chart-5: var(--brand-primary);
+  scroll-padding-top: 130px;
+}
+html:not(.dark) {
+  --secondary: var(--brand-light);
+  --secondary-foreground: var(--brand-deep);
+  --accent: var(--brand-soft);
+  --accent-foreground: var(--brand-indigo);
+}
+.public-site {
+  --site-blue: var(--link);
+  --site-blue-light: var(--brand-primary);
+  --site-blue-pale: var(--tint);
+  --site-blue-deep: var(--brand-indigo);
+  --site-ink: var(--ink);
+  --site-border: var(--hairline);
+  --site-muted: var(--quiet);
+}
+.public-site .utility, .utility select, .site-footer, .site-join-banner,
+.site-program-cta, .about-impact-band, .vac-path, .ally-invite, .ally-show[data-style=Navy],
+.studio-section.Dark {
+  background: var(--brand-indigo);
+  color: var(--brand-white);
+  --ring-color: var(--brand-on-dark);
+}
+.utility .appearance:hover { background: var(--brand-deep); }
+.site-header { box-shadow: var(--shadow); }
+.site-header .nav-trigger, .site-header .site-nav-links>a:not(.site-nav-cta) { color:var(--body-text); }
+.site-header .site-nav-links :is(.nav-trigger,a:not(.site-nav-cta)):is(:hover,.is-active,[aria-expanded=true],.chosen) { color:var(--link); }
+.site-header .nav-list { border-radius:var(--panel); box-shadow:var(--brand-hover-shadow); border-top:3px solid var(--brand-primary); }
+.site-header .nav-trigger.is-active::after, .site-header .site-nav-links .is-active::after { background:var(--brand-primary); }
+.site-header .site-nav-links>a.site-nav-cta, .public-site a.site-button[href$="/donate"] {
+  background:var(--brand-secondary); color:white; border-color:transparent;
+}
+.site-header .site-nav-links>a.site-nav-cta:hover, .public-site a.site-button[href$="/donate"]:hover {
+  background:var(--brand-dark-red);
+}
+.site-footer a:is(:hover,:focus-visible), .site-footer .site-footer-note svg, .utility svg {color:var(--brand-on-dark)}
+.site-footer a:hover {text-decoration:underline;text-underline-offset:4px}
+.site-footer a[target] svg {display:inline-block;vertical-align:middle;color:var(--brand-on-dark)}
+
+.public-site :is(.live-cover .site-hero-grid,.cover,.portfolio-cover) {
+  background:var(--brand-deep); --ring-color:var(--brand-on-dark);
+}
+.public-site :is(.cover,.portfolio-cover)::before {
+  background:linear-gradient(90deg, rgb(14 18 63 / 96%),rgb(14 18 63 / 80%) 37%,rgb(14 18 63 / 62%) 56%,transparent 85%);
+}
+.public-site .live-cover .site-hero-actions a:first-child, .public-site .cover-actions a:first-child {
+  background:var(--brand-primary); color:var(--brand-heading); border:1px solid transparent;
+}
+.public-site .live-cover .site-hero-actions a:first-child:hover, .public-site .cover-actions a:first-child:hover {
+  background:var(--brand-light);
+}
+.public-site .live-cover .site-hero-actions a:nth-child(2):not(:hover) {
+  background:var(--brand-deep); color:white; border-color:var(--brand-on-dark);
+}
+.public-site .live-cover .site-hero-badge svg {color:var(--brand-on-dark)}
+@media(max-width:930px) {
+  .public-site :is(.cover,.portfolio-cover)::before {
+    background:linear-gradient(90deg,rgb(14 18 63 / 90%),rgb(14 18 63 / 64%));
+  }
+}
+
+.public-site :is(.ngo-projects li,.program-card,.cms-public-post-card,.site-news-image,.ally-tile) {
+  border-radius:var(--panel); box-shadow:var(--shadow);
+}
+.public-site .program-card { --inset:clamp(22px,2vw,32px); overflow:hidden; padding:var(--inset); background:var(--paper); }
+.program-card::after {display:none}
+.program-card .program-photo {
+  display:block; width:calc(100% + 2 * var(--inset)); max-width:none; height:auto; aspect-ratio:16/9;
+  object-fit:cover; margin:calc(-1 * var(--inset)) calc(-1 * var(--inset)) var(--space-5);
+}
+.public-site .program-grid .program-card .program-icon, .public-site .site-highlight-grid .site-highlight .site-highlight-icon {
+  color:var(--link);background:var(--tint);border-radius:var(--control);
+}
+.public-site :is(.program-card,.cms-public-post-card,.ngo-projects li):is(:hover,:focus-within) {
+  border-color:var(--brand-primary);box-shadow:var(--brand-hover-shadow);
+}
+.public-site :is(.site-text-link,.ed-more,.cms-public-post-category,.site-news-copy time) {color:var(--link)}
+.public-site :is(.site-text-link,.ed-more):hover {text-decoration:underline;text-underline-offset:4px}
+.ally-logo img {object-fit:contain}
+.ally-show[data-style=Tint], .site-news-updates {background:var(--tint)}
+.reach-buttons>.reach-primary {background:var(--action)}
+.reach-buttons>.reach-primary:hover {background:var(--action-hover)}
+
+html:not(.dark) .workspace {--canvas:color-mix(in srgb,var(--brand-surface) 40%,white)}
+.workspace :is(.workspace-rail,.workspace-drawer) {
+  background:var(--sidebar); color:var(--sidebar-foreground);
+  --body-text:var(--sidebar-foreground); --strong:var(--sidebar-foreground);
+  --quiet:var(--brand-light); --canvas:var(--brand-deep); --link:var(--brand-on-dark);
+  --ring-color:var(--sidebar-ring);
+}
+.workspace :is(.workspace-rail,.workspace-drawer) nav a[aria-current] {
+  background:var(--sidebar-accent);color:var(--sidebar-accent-foreground);
+  box-shadow:inset 4px 0 var(--sidebar-primary);
+}
+/* The official Tanzania wordmarks include their own clear space. */
+.logo-colour,.logo-white {height:auto;object-fit:contain}
+.logo-colour {clip-path:inset(1px)}
+html:not(.dark) .logo-dark-theme,html.dark .logo-colour {display:none}
+.site-header .site-brand-logo {width:clamp(162px,15.5vw,210px)}
+.site-footer-brand .site-brand-logo {width:min(240px,72vw)}
+.workspace .workspace-logo .workspace-mark {width:190px;max-width:100%}
+.workspace.compact .workspace-rail .workspace-logo .workspace-mark {width:50px}
+.access .recruitment-login-card>a.access-logo {width:min(215px,100%)}
+.access-logo .recruitment-login-logo {width:100%;height:auto}
+@media (max-width:480px) {
+  .site-header .site-brand-logo {width:min(175px,58vw)}
+}
+.workspace :is(.workspace-rail,.workspace-drawer) .workspace-exit {color:white}
+.studio :is(button,summary):hover {color:var(--link)}
+:is(.workspace,.public-site,.access) form :is(input:not([type=checkbox],[type=radio],[type=submit],[type=button],[type=range],[type=color]),textarea,select) {
+  background-color:var(--paper);color:var(--ink);border-color:var(--field-border);border-radius:var(--control);
+}
+html body :is(input,textarea,select)[aria-invalid=true] {
+  border:2px solid var(--negative);border-inline-start-width:5px;
+}
+html body :is(a,button,input,textarea,select,summary,[tabindex]):focus-visible {
+  outline:3px solid var(--ring-color);outline-offset:3px;box-shadow:0 0 0 3px var(--paper);
+}
+@media(prefers-reduced-motion:reduce) {
+  html:root, body *, body *::before, body *::after {
+    scroll-behavior:auto!important;animation-duration:.01ms!important;
+    animation-iteration-count:1!important;transition-duration:.01ms!important;
+  }
+}
+
+/* Keep faces clear of the headline and controls outside the image mask. */
+.public-site .live-cover .site-hero-grid {background:var(--brand-indigo)}
+.public-site .live-cover .site-hero-grid::before {content:none}
+.live-cover .site-hero-photo-backdrop {
+  left:32%;
+  mask-image:linear-gradient(to right, transparent, rgb(0 0 0 / 22%) 27%, black 59%);
+}
+.live-cover .hero-photo {object-position:50% 35%}
+.live-cover .hero-photo-controls {background:var(--brand-deep)}
+@media(max-width:700px) {
+  .public-site .live-cover .site-hero-copy {padding-block:clamp(210px,58vw,300px) 84px}
+  .live-cover .site-hero-photo-backdrop {
+    left:0; bottom:auto; height:clamp(240px,66vw,350px);
+    mask-image:linear-gradient(black 54%,transparent);
+  }
+  .live-cover .hero-photo-controls {bottom:18px}
+}

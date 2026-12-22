@@ -204,6 +204,17 @@ try {
   const completed = await (await call("/en/work-with-us/careers/project-manager/apply",user)).text();
   assert.ok(completed.includes("Already applied") && !completed.includes("vac-wizard"));
   assert.equal((await call("/api/applications",user,form)).status,409);
+  const inboxPath = "/admin/recruitment/applications";
+  const inbox = await call(inboxPath+"?status=IN_REVIEW&jobId="+jobId,staff);
+  assert.equal(inbox.status,200);
+  const listing = await inbox.text();
+  assert.ok(listing.includes(inboxPath+"/"+appId) && listing.includes("Sample Applicant"));
+  const otherStage = await call(inboxPath+"?status=HIRED&jobId="+jobId,staff);
+  assert.ok(!(await otherStage.text()).includes(appId));
+  assert.ok(!(await (await call(inboxPath,user)).text()).includes(appId));
+  const report = await call("/api/admin/applications/export?jobId="+jobId,staff);
+  assert.equal(report.status,200);
+  assert.ok((await report.text()).includes("Sample Applicant"));
   const resume = "/admin/recruitment/applications/"+appId+"/resume";
   assert.equal((await call(resume,staff)).status,200);
   assert.notEqual((await call(resume,user)).status,200);

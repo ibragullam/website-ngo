@@ -80,6 +80,7 @@ export default async function RecruitmentApplicationsPage({
           <h1>Applications</h1>
           <p>Review submitted applications and record human-led decisions.</p>
         </div>
+        <a className="recruitment-button recruitment-button-secondary" href={pageUrl(page)}>Refresh applications</a>
       </header>
       <section aria-label="Filter applications" className="recruitment-toolbar">
         <form action="/admin/recruitment/applications" className="recruitment-filter-form" method="get">
@@ -109,7 +110,7 @@ export default async function RecruitmentApplicationsPage({
           </button>
         </form>
         <span className="recruitment-result-count">
-          {applications.length} {applications.length === 1 ? "application" : "applications"}
+          {rows.length > pageSize || page > 1 ? "Page "+page+" ? " : ""}{applications.length} {applications.length === 1 ? "application" : "applications"}
         </span>
         <a className="recruitment-button recruitment-button-secondary" href={"/api/admin/applications/export?" + filters}>
           Export CSV

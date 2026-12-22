@@ -1,0 +1,17 @@
+.directory {background:var(--paper);color:var(--ink);padding-bottom:var(--section-gap)}
+.directory header {padding-block:clamp(32px,4vw,64px);background:var(--tint)}
+.directory header>div {display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.directory h1 {font:800 clamp(2.1rem,4vw,3.8rem)/1.1 var(--display);letter-spacing:-.04em}
+.directory label {display:flex;align-items:center;width:min(100%,480px);gap:12px;padding:0 16px;color:var(--link);background:var(--paper);border:1px solid var(--field-border);border-radius:var(--control)}
+.directory input {width:100%;min-width:0;color:var(--ink);min-height:52px;background:transparent}
+.directory input::placeholder {color:var(--quiet)}
+.directory p {margin:32px 0 12px;color:var(--quiet);font-weight:600}
+.grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px;align-items:start}
+.grid section {border-top:3px solid var(--brand-primary)}
+.grid h2 {display:flex;align-items:center;gap:12px;font:750 1.35rem/1.25 var(--display);margin-block:24px 14px}
+.grid svg {color:var(--link);flex:none}
+.grid ul {list-style:none;padding:0;margin:0}
+.grid li {border-bottom:1px solid var(--hairline)}
+.grid a {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 6px;font-weight:600;overflow-wrap:anywhere}
+.grid small {display:block;font:400 .78rem/1.5 var(--code);margin-top:4px;color:var(--quiet)}
+.grid a:hover,.grid a:focus-visible {background:var(--tint);color:var(--link)}

@@ -1,0 +1,21 @@
+﻿.report{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums}
+.report header,.report nav,.report form{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+.report header{justify-content:space-between}
+.report p{line-height:1.6;margin:6px 0;color:var(--body-text)}
+.report section,.report dl div{padding:clamp(14px,2vw,26px);border:1px solid var(--hairline);border-radius:18px;background:var(--paper);min-width:0}
+.report nav,.report summary,.report table,.report figcaption{font-size:14px}
+.report a:not([class]),.report summary{color:var(--link);font-weight:650;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.report form{align-items:end;margin-top:18px}
+.report label{display:grid;gap:6px;flex:1 1 145px;min-width:0;font-size:14px;font-weight:600}
+.report input,.report select{min-width:0;width:100%;background:var(--paper);color:var(--ink);border:1px solid var(--hairline);border-radius:9px;padding:8px;height:44px;font:inherit}
+.report dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:0}
+.report dl div:first-child{background:#2e3487;color:white}
+.report dd{margin:6px 0 0;font-weight:750;font-size:clamp(26px,3vw,38px)}
+.report table{margin-top:14px;width:100%;border-collapse:collapse}
+.report :is(td,th){text-align:right;padding:12px 4px;border-bottom:1px solid var(--hairline)}
+.report th:first-child{text-align:left;overflow-wrap:anywhere}
+@media(max-width:550px){.report dl{grid-template-columns:1fr 1fr;font-size:13px}.report table{font-size:12px}.report label{flex-basis:100%}}
+.report h1{font:750 clamp(26px,3vw,36px)/1.15 var(--display);letter-spacing:-.03em;color:var(--ink)}
+.report figure{width:100%;max-width:100%;overflow:clip}
+.report{overflow-wrap:anywhere;overflow-x:clip;min-width:0}
+.report.report section table{min-width:0!important;table-layout:fixed;width:100%}.report.report th,.report.report td{min-width:0;white-space:normal;overflow-wrap:anywhere;padding-inline:4px}.report.report th:first-child{width:45%}

@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { NewsLoading } from "@/features/news/section";
 import {PreviewSection} from "@/components/site/editorial";
 import {headerMenus} from "@/lib/navigation";
 import {seo} from "@/lib/seo";
@@ -40,7 +42,7 @@ export default async function NewsPage({
         title={headerMenus[2].links[0].label[locale]}
       />
       <PreviewSection path="media/news" locale={locale}/>
-      <PublicNewsFeed copy={copy} locale={locale} />
+      <Suspense fallback={<NewsLoading locale={locale}/>}><PublicNewsFeed copy={copy} locale={locale} /></Suspense>
     </SiteLayout>
   );
 }

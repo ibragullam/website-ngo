@@ -1,3 +1,4 @@
+import { safeguarding } from "@/features/safeguarding/copy";
 import {projects} from "./project-directory";
 import {copy as partnerCopy} from "@/features/partners/model";
 import {excerpt} from "@/features/cms/blocks";
@@ -11,7 +12,7 @@ import {collections,entry,navigation,pagePath,urlFor,validPageSlug} from "./navi
 import {isLocale,type Locale} from "./locales";
 import {getMessages} from "./i18n";
 
-export const builtIn=new Set(["projects","media/newsletters","impact/statistics","what-we-do/partnerships","","who-we-are","who-we-are/about-us","who-we-are/core-values","who-we-are/history","who-we-are/mission-vision","what-we-do","what-we-do/programs","what-we-do/our-approach","impact","work-with-us","work-with-us/careers","work-with-us/procurement","media","media/news","contact","donate"]);
+export const builtIn=new Set(["site-map","projects/locations","what-we-do/safeguarding","projects","media/newsletters","impact/statistics","what-we-do/partnerships","","who-we-are","who-we-are/about-us","who-we-are/core-values","who-we-are/history","who-we-are/mission-vision","what-we-do","what-we-do/programs","what-we-do/our-approach","impact","work-with-us","work-with-us/careers","work-with-us/procurement","media","media/news","contact","donate"]);
 export const published=()=>({status:"PUBLISHED" as const,deletedAt:null,publishedAt:{lte:new Date()}});
 export const pages=cache(async(locale:Locale)=>prisma.cmsPage.findMany({
   where:{organizationId:await findCmsOrganizationId(),locale,...published()},
@@ -43,8 +44,10 @@ export const resolveContent=cache(async(lang:string,path:string)=>{
   const records=related(path,rows);
   const m=getMessages(lang);
   const descriptions:Record<string,string>={
+    "site-map":{en:"Find projects, news, reports, job openings and contact details in one directory.",sw:"Tafuta miradi, habari, ripoti, nafasi za kazi na mawasiliano.",fr:"Retrouvez les projets, les actualit\u00e9s, les rapports, les offres d’emploi et les coordonn\u00e9es."}[lang],
     projects:{en:"Explore our work with women, young people and rural entrepreneurs across Tanzania.",sw:"Gundua kazi yetu na wanawake, vijana na wajasiriamali wa vijijini nchini Tanzania.",fr:"Découvrez nos projets avec les femmes, les jeunes et les entrepreneurs ruraux en Tanzanie."}[lang],
     "media/newsletters":{en:"Read Hand in Hand Eastern Africa Tanzania newsletters, explore field photographs and download complete editions.",sw:"Soma vijarida vya Hand in Hand Eastern Africa Tanzania, tazama picha na pakua matoleo kamili.",fr:"Consultez les lettres d’information de Hand in Hand Eastern Africa Tanzania, les photos et les éditions complètes."}[lang],
+    "what-we-do/safeguarding":safeguarding[lang].lead,
     "what-we-do/partnerships":partnerCopy[lang].intro,
     "who-we-are":m.home.description+" "+m.about.valuesDescription,"who-we-are/mission-vision":m.home.missionDescription,
     "who-we-are/history":m.about.storyFirst,"who-we-are/core-values":m.about.valuesDescription,

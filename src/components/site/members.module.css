@@ -1,0 +1,87 @@
+﻿.section {
+  background:var(--paper);
+  color:var(--ink);
+  padding-block:var(--section-gap);
+}
+.section h2 {
+  text-align:center;
+  margin:0 0 clamp(30px,3vw,50px);
+  font:800 clamp(2rem,3.7vw,3.25rem)/1.12 var(--display);
+  letter-spacing:-.045em;
+}
+.section h2::after {
+  display:block;
+  content:"";
+  width:54px;
+  height:4px;
+  margin:18px auto 0;
+  background:var(--brand-primary);
+}
+.groups {
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  max-width:1200px;
+  margin:auto;
+}
+.ribbon {
+  position:absolute;
+  inset:0 0 auto;
+  width:100%;
+  stroke:var(--brand-action);
+  pointer-events:none;
+}
+.ribbon path:nth-child(2) {stroke:var(--brand-secondary)}
+.ribbon path:last-child {stroke:var(--brand-primary)}
+.groups article {text-align:center}
+.symbol {
+  position:relative;
+  width:64%;
+  aspect-ratio:1;
+  margin:8% auto calc(8% + 18px);
+  border-radius:50%;
+  box-shadow:var(--brand-hover-shadow);
+}
+.symbol {
+  --symbol-paper:var(--paper);
+  --symbol-fill:color-mix(in srgb,var(--brand-primary) 32%,var(--paper));
+  display:grid;
+  place-items:center;
+  background:color-mix(in srgb,var(--brand-primary) 8%,var(--paper));
+  color:var(--link);
+}
+.groups article:nth-of-type(2) .symbol {
+  --symbol-fill:color-mix(in srgb,var(--brand-secondary) 20%,var(--paper));
+  background:color-mix(in srgb,var(--brand-secondary) 5%,var(--paper));
+  color:var(--negative);
+}
+.symbol svg {width:64%;height:auto}
+.groups article:nth-of-type(2) svg {width:74%}
+.groups h3 {
+  font:780 clamp(1.45rem,2.1vw,2rem)/1.2 var(--display);
+  letter-spacing:-.035em;
+  color:var(--ink);
+  margin:0 0 12px;
+}
+.groups p {
+  color:var(--body-text);
+  margin:auto;
+  width:88%;
+  font:400 clamp(1rem,1.2vw,1.085rem)/1.68 var(--body-font);
+  text-wrap:pretty;
+}
+@media (max-width:740px) {
+  .ribbon {display:none}
+  .groups {grid-template-columns:1fr;max-width:480px;gap:32px}
+  .symbol {
+    width:min(46%,160px);
+    margin:0 auto 20px;
+    padding:6px;
+    border:7px solid var(--brand-action);
+    border-top-color:transparent;
+    box-shadow:none;
+  }
+  .groups article:nth-of-type(2) .symbol {border-color:var(--brand-secondary);border-bottom-color:transparent}
+  .groups article:last-child .symbol {border-color:var(--brand-primary);border-top-color:transparent}
+  .groups p {width:96%}
+}

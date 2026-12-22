@@ -1,0 +1,12 @@
+﻿.preferences {text-decoration:underline;text-underline-offset:4px;min-height:44px}
+.notice {
+  position:fixed;inset:auto 16px 16px auto;z-index:80;width:min(420px,100% - 32px);
+  background:var(--paper);color:var(--ink);padding:20px;box-shadow:var(--brand-hover-shadow);
+  border:1px solid var(--hairline);border-top:4px solid var(--brand-action);border-radius:var(--panel);
+  font:400 .94rem/1.5 var(--body-font);max-height:65dvh;overflow:auto;--ring-color:var(--link)
+}
+.notice strong {font:750 1.1rem var(--display)}
+.notice p {color:var(--body-text);margin:10px 0 16px}
+.notice div {display:flex;gap:12px}
+.notice button {flex:1;background:var(--tint);color:var(--link);min-height:44px;border:1px solid var(--link);border-radius:var(--control);font-weight:650}
+.notice button:hover {background:var(--action);color:white}

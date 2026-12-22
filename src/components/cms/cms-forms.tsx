@@ -27,6 +27,9 @@ import { initialCmsActionState } from "@/features/cms/action-state";
 import { locales } from "@/lib/locales";
 
 type CmsContentValues = {
+  version?: string;
+  source?: import("@/features/news/model").Source;
+  featured?: boolean;
   id?: string;
   title?: string;
   slug?: string;
@@ -145,15 +148,59 @@ export function CmsContentForm({
   categories?: { id: string; name: string }[];
   media?: { id: string; originalName: string; url: string }[];
 }) {
+  const [importing, setImporting] = useState(false);
+  const [caption, setCaption] = useState("");
+  const [image, setImage] = useState(values.featuredMediaId ?? "");
+  const photo = media.find(item=>item.id===image);
   const saveAction = kind === "post" ? saveCmsPost : saveCmsPage;
+  const [version, setVersion] = useState(values.version);
+  const [dirty, setDirty] = useState(false);
   const [state, formAction, pending] = useActionState(
-    saveAction,
-    initialCmsActionState
+    async (previous: typeof initialCmsActionState, data: FormData) => {
+      const result = await saveAction(previous, data);
+      if (!result.error) {
+        setVersion(result.version);
+        setDirty(false);
+      }
+      return result;
+    }, initialCmsActionState
   );
+  useEffect(() => {
+    if (!dirty) return;
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   return (
-    <form action={formAction} className="cms-form">
+    <form action={formAction} className="cms-form" aria-busy={pending}
+      onChange={()=>setDirty(true)} onReset={event=>event.preventDefault()}>
+      {version && <input type="hidden" name="version" value={version}/>}
+      <fieldset disabled={pending} style={{display:"contents"}}>
       {values.id ? <input name="id" type="hidden" value={values.id} /> : null}
       <div className="cms-form-grid">
+        {kind==="post" && <fieldset className="cms-field cms-field-wide news-import">
+          <legend>News placement and source</legend>
+          <label><input name="featured" type="checkbox" defaultChecked={values.featured}/> Feature in the news carousel</label>
+          {!values.id && <label><input name="importInstagram" type="checkbox" checked={importing}
+            onChange={event=>setImporting(event.target.checked)}/> Import an authorized Instagram post</label>}
+          {importing && <>
+            <p>Use an original post from @handinhandea_tz. Upload its approved photograph or video thumbnail in <a href="/admin/cms/media" target="_blank" rel="noreferrer">Media</a> before starting. Choose the file below.</p>
+            <label>Original Instagram post or reel URL<input name="instagramUrl" className="cms-input" type="url" required maxLength={600}/></label>
+            <label>Original publication date<input name="instagramDate" className="cms-input" type="date" required/></label>
+            <label>Original caption with hashtags<textarea name="content" className="cms-input" required rows={7} maxLength={50000}
+              value={caption} onChange={event=>setCaption(event.target.value)}/></label>
+            <p>Write a factual headline and short excerpt below. The source, original caption, date and media reference are saved separately from later editorial changes.</p>
+            <label><input name="verified" type="checkbox" required/> I checked the source, date, caption and media against the original and have permission to publish.</label>
+          </>}
+          {values.source && <details><summary>Instagram original &middot; {values.source.date}</summary>
+            <a href={values.source.url} target="_blank" rel="noreferrer">Open original post</a>
+            <p style={{whiteSpace:"pre-wrap"}}>{values.source.caption}</p>
+            {media.find(m=>m.id===values.source?.mediaId) && <a href={media.find(m=>m.id===values.source?.mediaId)?.url} target="_blank" rel="noreferrer">Original media</a>}
+          </details>}
+        </fieldset>}
         <label className="cms-field cms-field-wide">
           Title
           <input
@@ -191,7 +238,7 @@ export function CmsContentForm({
             <option value="ARCHIVED">Archived</option><option value="REVIEW">Submit for review</option>
           </select>
         </label>
-        <label className="cms-field">Publish at (UTC, on publication or review approval)<input className="cms-input" type="datetime-local" name="publishAt" defaultValue={values.publishAt}/></label>
+        {!importing && !values.source && <label className="cms-field">Publish at (UTC, on publication or review approval)<input className="cms-input" type="datetime-local" name="publishAt" defaultValue={values.publishAt}/></label>}
         {kind === "post" ? (
           <label className="cms-field cms-field-wide">
             Excerpt
@@ -199,7 +246,7 @@ export function CmsContentForm({
               className="cms-input cms-textarea"
               defaultValue={values.excerpt ?? ""}
               maxLength={300}
-              name="excerpt"
+              name="excerpt" required={importing || !!values.source}
               rows={3}
             />
           </label>
@@ -237,7 +284,7 @@ export function CmsContentForm({
           Featured image
           <select
             className="cms-input"
-            defaultValue={values.featuredMediaId ?? ""}
+            value={image} onChange={event=>setImage(event.target.value)} required={importing || !!values.source}
             name="featuredMediaId"
           >
             <option value="">No featured image</option>
@@ -246,10 +293,11 @@ export function CmsContentForm({
             ))}
           </select>
         </label>
-        <div className="cms-field cms-field-wide">
+        {photo && (importing || values.source) && <Image className="news-proof" unoptimized src={photo.url} alt={photo.originalName} width={360} height={240}/>}
+        {!importing && <div className="cms-field cms-field-wide">
           <span>Content</span>
           <Composer key={values.id} identity={[values.owner,kind,values.id||values.slug||"new"].join(":")} initial={values.content} media={media}><MarkdownEditor defaultValue={values.content} /></Composer>
-        </div>
+        </div>}
         <label className="cms-field">
           SEO title
           <input
@@ -270,8 +318,12 @@ export function CmsContentForm({
           />
         </label>
       </div>
-      <ActionNotice error={state.error} success={state.success} />
+      </fieldset>
+      {!pending && state.error && <div role="alert" className="staff-warning">
+        {state.error} {values.id && <a href={`/admin/cms/${kind}s/${values.id}`} target="_blank" rel="noreferrer">View latest version</a>}
+      </div>}
       <div className="cms-form-actions">
+        <span role="status">{pending ? "Saving changes" : dirty ? "Unsaved changes" : state.success}</span>
         <button className="cms-button cms-button-primary" disabled={pending} type="submit">
           {pending ? "Saving…" : values.id ? "Save changes" : `Create ${kind}`}
         </button>

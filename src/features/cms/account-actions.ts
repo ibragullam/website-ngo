@@ -502,6 +502,8 @@ export async function deleteCmsMedia(
     },
   });
   if (!media) return actionError("Media not found.");
+  if(await prisma.cmsSetting.findFirst({where:{organizationId:principal.organizationId,key:{startsWith:"news:source:"},value:{path:["mediaId"],equals:id}}}))
+    return actionError("This image is the original media for an Instagram story.");
   if (media._count.featuredPosts || media._count.featuredPages) {
     return actionError("Remove this image from featured content before deleting it.");
   }

@@ -1,3 +1,7 @@
+import { SiteDirectory } from "@/components/site/site-directory";
+import { publicRoutes } from "@/lib/public-routes";
+import { Safeguarding } from "@/features/safeguarding/section";
+import { MissionVision } from "@/components/site/mission";
 import {ftf} from "@/components/site/ftf";
 import {inua} from "@/components/site/inua";
 import {ProjectProfile,overview} from "@/components/site/new-gunvor";
@@ -40,7 +44,19 @@ export default async function Section({params}:Props){
   const {lang:l,title,description,links,records,page,parent,index}=await resolveContent(lang,path);
   const m=getMessages(l);
   const profile=projects.find(p=>p.path===path);
+  if(path==="site-map") {
+    const routes=await publicRoutes(l);
+    return <SiteLayout locale={l} messages={m} path={path} title={title}>
+      <SiteDirectory locale={l} title={title} routes={routes.map(({path,label})=>({path,label}))}/>
+    </SiteLayout>;
+  }
   if(profile&&!page)return <SiteLayout locale={l} messages={m} path={path} title={title}><ProjectProfile l={l} id={profile.id}/></SiteLayout>;
+  if(path==="what-we-do/safeguarding") return (
+    <SiteLayout locale={l} messages={m} path={path} title={title}>
+      {page && <CmsPageContent page={page}/>}
+      <Safeguarding locale={l} hasTitle={!!page}/>
+    </SiteLayout>
+  );
   if(path==="what-we-do/our-approach")return <SiteLayout locale={l} messages={m} path={path} title={title}>{page&&<CmsPageContent page={page}/>}<Approach locale={l} hasTitle={!!page}/></SiteLayout>;
   if(path==="media/newsletters")return <SiteLayout locale={l} messages={m} path={path} title={title}><Archive l={l}/>{page&&<CmsPageContent page={page}/>}</SiteLayout>;
   if(path==="what-we-do/partnerships")return <SiteLayout locale={l} messages={m} path={path} title={title}>{page?<CmsPageContent page={page}/>:<PageHero eyebrow={partnerCopy[l].tag} title={partnerCopy[l].title} description={partnerCopy[l].intro}/>}<PartnerDirectory l={l}/></SiteLayout>;
@@ -69,7 +85,7 @@ export default async function Section({params}:Props){
       {path==="projects"&&<ProjectDirectory locale={l} records={records}/>}
       {!page&&<Overview path={path} locale={l}/>}
       {!page&&path==="who-we-are/history"&&<p>{m.about.storySecond}</p>}
-      {!page&&path==="who-we-are/mission-vision"&&<ul className="site-check-list">{m.home.missionPoints.map(text=><li key={text}>{text}</li>)}</ul>}
+      {!page&&path==="who-we-are/mission-vision"&&<MissionVision locale={l} />}
       {!locations&&!index&&<p>{guidanceFor(path,l)}</p>}
       {cards.length>0&&!page&&<div className="directory-grid">{cards.map(card=><div key={card.title}><h2>{card.title}</h2><p>{card.description}</p></div>)}</div>}
       {path!=="projects"&&!!links.length&&<div className="directory-grid">{links.map(c=><Link key={c.path} href={urlFor(l,c.path)}>{c.label[l]} <span aria-hidden>→</span></Link>)}</div>}

@@ -41,6 +41,7 @@ export const navigation: (Entry & {children:Entry[]})[] = [
     {"path":"media/publications","label":{"en":"Publications","sw":"Machapisho","fr":"Publications"}}
   ]},
   {path:"contact",label:{"en":"Contact","sw":"Mawasiliano","fr":"Contact"},children:[]},
+  {path:"site-map",label:{en:"Site map",sw:"Ramani ya tovuti",fr:"Plan du site"},children:[]},
   {path:"staff-hub",label:{"en":"Staff Hub","sw":"Wafanyakazi","fr":"Accès équipe"},children:[]},
   {path:"donate",label:{"en":"Donate","sw":"Changia","fr":"Donner"},children:[]},
 ];
@@ -83,13 +84,15 @@ function menuLink(path:string,en:string,sw:string,fr:string):Entry{
 export const headerMenus: {id:string; label:Entry["label"]; links:Entry[]}[] = [
   {id:"about",label:entry("who-we-are/about-us")!.label, links:[
     menuLink("who-we-are","Our Organization","Shirika Letu","Notre organisation"),
-    entry("who-we-are/leadership-governance")!,entry("what-we-do/our-approach")!,entry("what-we-do/partnerships")!
+    entry("who-we-are/mission-vision")!, entry("who-we-are/core-values")!,
+    entry("who-we-are/history")!, entry("who-we-are/leadership-governance")!
   ]},
   {id:"work",label:{en:"Our Work",sw:"Kazi Yetu",fr:"Nos actions"},links:[
-    menuLink("what-we-do","Programs & Approach","Programu na Mbinu","Programmes et approche"),
-    menuLink("what-we-do/our-approach#training-modules","Our Training Modules","Moduli Zetu za Mafunzo","Nos modules de formation"),
+    entry("what-we-do/programs")!,
+    menuLink("what-we-do/our-approach","Approach & Training","Mbinu na Mafunzo","Approche et formation"),
     menuLink("projects","Projects & Locations","Miradi na Maeneo","Projets et territoires"),
-    menuLink("impact","Impact & Success Stories","Matokeo na Mafanikio","Impact et témoignages"),
+    menuLink("impact","Impact & Success Stories","Matokeo na Mafanikio","Impact et t\u00e9moignages"),
+    entry("what-we-do/partnerships")!,
     entry("what-we-do/safeguarding")!
   ]},
   {id:"media",label:{en:"Media & Resources",sw:"Habari na Rasilimali",fr:"Médias et ressources"},links:[
@@ -102,10 +105,13 @@ export const headerMenus: {id:string; label:Entry["label"]; links:Entry[]}[] = [
 ];
 export const headerActions = ["contact", "donate"].map(section);
 export function activeLink(path:string){
+  if(path==="what-we-do")return "what-we-do/programs";
   if(/^work-with-us\/(tenders|consultancies)(\/|$)/.test(path))return "work-with-us/procurement";
   if(path==="what-we-do/our-approach"||path==="what-we-do/partnerships"||path==="what-we-do/safeguarding"||path==="who-we-are/leadership-governance")return path;
   if(path==="impact/annual-reports"||path.startsWith("impact/annual-reports/"))return "media/publications";
   if(path==="media/video-gallery")return "media/photo-gallery";
   if(path.startsWith("media/events"))return "media/news";
-  return [...headerMenus.flatMap(menu=>menu.links),...headerActions].find(x=>path===x.path||path.startsWith(x.path+"/"))?.path;
+  const links = [...headerMenus.flatMap(menu=>menu.links), ...headerActions];
+  return links.filter(x=>path===x.path || path.startsWith(x.path+"/"))
+    .sort((a,b)=>b.path.length-a.path.length)[0]?.path;
 }

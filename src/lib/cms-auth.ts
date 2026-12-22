@@ -1,4 +1,6 @@
 import "server-only";
+import {headers} from "next/headers";
+import {safeStaffCallback} from "./staff-callback";
 import {cache} from "react";
 import { connection } from "next/server";
 
@@ -79,7 +81,8 @@ export async function getCmsPrincipal(){
 
 export async function denyStaffAccess(target:string):Promise<never>{
   if((await auth())?.user)redirect("/admin/unauthorized");
-  redirect("/admin/login?callbackUrl="+encodeURIComponent(target));
+  const destination = safeStaffCallback((await headers()).get("x-staff-return") ?? target);
+  redirect("/admin/login?callbackUrl="+encodeURIComponent(destination));
 }
 
 export async function requireCmsPermission(

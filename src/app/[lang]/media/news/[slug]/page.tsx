@@ -1,3 +1,5 @@
+import {readSource} from "@/features/news/data";
+import {labels,storyPhoto} from "@/features/news/model";
 import {socialImage} from "@/features/cms/blocks";
 import {excerpt} from "@/features/cms/blocks";
 import {former} from "@/lib/slug-history";
@@ -29,6 +31,7 @@ async function findPublishedPost(locale: Locale, slug: string) {
       publishedAt: { lte:new Date() },
     },
     select: {
+      id:true, organizationId:true, categories:{where:{category:{deletedAt:null}},select:{category:{select:{name:true}}}},
       title: true,
       excerpt: true,
       content: true,
@@ -80,32 +83,39 @@ async function CmsNewsArticle({
 }) {
   const post = await findPublishedPost(locale, slug);
   if (!post) notFound();
+  const image = storyPhoto(slug,post.featuredMedia);
+  const source = await readSource(prisma,post.organizationId,post.id);
 
   return (
     <article className="cms-public-article">
       <div className="site-container">
-        <p className="site-eyebrow">{entry("media/news")?.label[locale]}</p>
+        <p className="site-eyebrow">{post.categories.map(c=>c.category.name).join(" \u00b7 ") || entry("media/news")?.label[locale]}</p>
         <h1>{post.title}</h1>
         {post.publishedAt ? (
           <time dateTime={post.publishedAt.toISOString()}>
             {post.publishedAt.toLocaleDateString(locale, {
-              day: "numeric",
+              timeZone:"UTC", day: "numeric",
               month: "long",
               year: "numeric",
             })}
           </time>
         ) : null}
-        {post.featuredMedia ? (
+        {image ? (
           <Image
-            alt={post.featuredMedia.altText ?? post.title}
+            alt={post.featuredMedia?.altText ?? ""}
             className="cms-public-article-image"
             height={700}
-            src={`/uploads/cms/${post.featuredMedia.storageKey}`}
-            unoptimized
+            src={image}
+            sizes="(max-width: 900px) 95vw, 900px"
             width={1200}
           />
         ) : null}
-        <MarkdownContent content={post.content} />
+        {(!source || post.content!==source.caption.trim()) && <MarkdownContent content={post.content} />}
+        {source && <section className="news-original">
+          <h2>{labels[locale].caption}</h2>
+          <p>{source.caption}</p>
+          <a className="site-text-link" href={source.url} target="_blank" rel="noreferrer">{labels[locale].source} &nearr;</a>
+        </section>}
       </div>
     </article>
   );

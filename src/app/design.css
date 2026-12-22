@@ -1,31 +1,32 @@
 :root {
-  --blue-50:#eff6fc; --blue-100:#dbeaf7; --blue-300:#8db5db;
-  --blue-500:#3f7cba; --blue-600:#3069a3; --blue-700:#285780; --blue-900:#19354f;
-  --brand-red:#d83732; --brand-green:#4ea558; --brand-yellow:#fbf64f;
-  --canvas:#f8fafc; --paper:#fff; --ink:#111827; --body-text:#475569; --quiet:#52667c;
-  --hairline:#e2e8f0; --tint:var(--blue-50); --link:var(--blue-600);
-  --action:var(--blue-600); --action-hover:var(--blue-700); --strong:#142f4a;
-  --success-bg:#e7f6eb; --positive:#176638; --negative:#b32326; --danger-bg:#ffefee;
+  --blue-50:var(--brand-soft); --blue-100:var(--brand-light); --blue-300:var(--brand-primary);
+  --blue-500:var(--brand-action); --blue-600:var(--brand-readable); --blue-700:var(--brand-indigo); --blue-900:var(--brand-deep);
+  --brand-red:var(--brand-secondary); --brand-green:var(--brand-alternative); --brand-yellow:var(--brand-on-dark);
+  --canvas:var(--brand-white); --paper:var(--brand-white); --ink:var(--brand-heading); --body-text:var(--brand-text);
+  --quiet:color-mix(in srgb,var(--brand-muted) 70%,var(--brand-text));
+  --hairline:var(--brand-border); --tint:var(--brand-soft); --link:var(--brand-readable);
+  --action:var(--brand-readable); --action-hover:var(--brand-indigo); --strong:var(--brand-heading);
+  --success-bg:#e7f6eb; --positive:#176638; --negative:var(--brand-dark-red); --danger-bg:#ffefee;
   --body-font:var(--inter),Arial,sans-serif; --display:var(--jakarta),var(--body-font);
   --code:var(--jetbrains),monospace;
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px;
   --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px; --space-16:64px;
   --space-20:80px; --space-24:96px;
   --control:10px; --panel:16px; --feature:24px;
-  --shadow:0 2px 4px #12345405,0 12px 32px #153e6509;
+  --shadow:var(--brand-shadow);
   --motion:170ms ease; --rail:264px; --measure:80rem; --gutter:clamp(16px,5vw,80px);
-  --ring-color:#2563a6; --hero-bg:#f0f6fc;
+  --ring-color:var(--focus-blue); --hero-bg:var(--brand-soft);
 }
 html.dark {
   --canvas:#0b1424; --paper:#111f32; --ink:#f3f7fc; --strong:#f4f8ff; --body-text:#c1cfde;
-  --quiet:#afc1d5; --hairline:#30455e; --tint:#1c324b; --link:#91c6fc; --hero-bg:#0f1c2f;
+  --quiet:#afc1d5; --hairline:#30455e; --tint:#1c324b; --link:var(--brand-on-dark); --hero-bg:#0f1c2f;
   --positive:#8fe6aa; --success-bg:#123b31; --negative:#ffaca8; --danger-bg:#482129;
-  --shadow:0 8px 30px #0002; --ring-color:#9bceff;
+  --shadow:0 8px 30px #0002; --ring-color:var(--brand-on-dark);
 }
 html:root {
   --background:var(--canvas); --foreground:var(--ink); --card:var(--paper); --card-foreground:var(--ink);
   --popover:var(--paper); --popover-foreground:var(--ink); --muted:var(--tint); --muted-foreground:var(--quiet);
-  --primary:var(--action); --primary-foreground:#fff; --border:var(--hairline); --input:var(--hairline);
+  --primary:var(--action); --primary-foreground:#fff; --border:var(--hairline); --input:var(--field-border);
   --ring:var(--ring-color); --destructive:var(--negative); --radius:var(--control);
   scroll-padding-top:96px;
 }
@@ -59,7 +60,7 @@ html :focus-visible {outline:3px solid var(--ring-color);outline-offset:3px}
 .site-nav {height:76px;justify-content:space-between;gap:12px}
 .site-brand {flex:none}
 .site-brand-logo {width:clamp(148px,14vw,188px);height:auto;object-fit:contain}
-.dark :is(.site-header,.access-logo,.candidate-dashboard-header,.workspace-logo) img {background:white;border-radius:8px;padding:5px}
+.dark :is(.site-header,.access-logo,.candidate-dashboard-header) img:not(.logo-white,.logo-colour) {background:white;border-radius:8px;padding:5px}
 .site-nav-links {gap:clamp(5px,1.1vw,18px);height:100%;white-space:nowrap}
 .site-nav-links>a {position:relative;min-height:44px;gap:7px;justify-content:center;font-size:14px;font-weight:560;color:var(--body-text)}
 .site-nav-links>a:is(.is-active,:hover) {color:var(--link)}
@@ -154,7 +155,7 @@ html :focus-visible {outline:3px solid var(--ring-color);outline-offset:3px}
   color:var(--ink);transition:box-shadow var(--motion),transform var(--motion),border-color var(--motion)
 }
 :is(.site-highlight,.site-value-card,.program-card,.contact-availability-panel,.site-team-card) {padding:clamp(22px,2vw,32px)}
-:is(.program-card,.site-highlight,.cms-public-post-card,.site-team-card,.vac-card):hover {transform:translateY(-3px);border-color:var(--blue-300);box-shadow:0 14px 30px #102c4412}
+:is(.program-card,.site-highlight,.cms-public-post-card,.site-team-card,.vac-card):hover {transform:translateY(-3px);border-color:var(--blue-300);box-shadow:var(--brand-hover-shadow)}
 .site-highlight-icon,.site-value-icon,.program-card .program-icon,.site-empty-icon,.contact-availability-icon {display:grid;place-items:center;background:var(--tint);color:var(--link);border-radius:13px;width:50px;height:50px}
 :is(.site-highlight,.site-value-card,.program-card):nth-child(2n) :is(.program-icon,.site-value-icon,.site-highlight-icon) {background:var(--success-bg);color:var(--positive)}
 .program-card-index,.cms-public-post-copy time,.cms-public-article time,.site-team-card p {color:var(--quiet);font-size:14px}
@@ -164,19 +165,19 @@ html :focus-visible {outline:3px solid var(--ring-color);outline-offset:3px}
 .site-story-art,.site-mission-art,.site-news-image,.about-story-art,.site-team-portrait {border-radius:var(--feature)}
 .site-news-controls button {min-width:44px;min-height:44px}
 .site-news-controls .site-news-dots button {min-width:20px;min-height:12px}
-.site-footer,.site-join-banner,.site-program-cta,.about-impact-band,.vac-path {background:#102b45;color:#fff}
+.site-footer,.site-join-banner,.site-program-cta,.about-impact-band,.vac-path {background:var(--brand-indigo);color:#fff}
 .site-join-banner,.site-program-cta {background:var(--blue-700)}
 .join-banner-pattern,.mission-art-ring {display:none}
 .site-join-content h2,.site-program-cta h2,.vac-path h2,.site-footer h2,.site-join-content .site-eyebrow,.site-program-cta .site-eyebrow,.site-footer-col a:hover {color:white}
-.site-join-content p:not(.site-eyebrow),.site-footer-brand p,.site-footer-col a,.site-footer-bottom,.about-impact-grid span,.about-impact-note {font-size:14px;line-height:1.7;color:#dbeaf7}
+.site-join-content p:not(.site-eyebrow),.site-footer-brand p,.site-footer-col a,.site-footer-bottom,.about-impact-grid span,.about-impact-note {font-size:14px;line-height:1.7;color:var(--brand-light)}
 .about-impact-grid strong {font:750 clamp(28px,3vw,42px) var(--display);color:white}
-.public-site :is(.site-join-content,.site-program-cta) .site-button {background:white;color:#19354f}
+.public-site :is(.site-join-content,.site-program-cta) .site-button {background:white;color:var(--brand-deep)}
 .site-footer-main {gap:32px;padding-block:54px}
 .site-footer-brand .site-brand-logo {width:190px}
 .site-footer-col h2 {font:700 15px var(--display);letter-spacing:0}
 .site-footer-col a {padding-block:4px}
 .site-footer-bottom {display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:24px;font-size:13px}
-.site-footer-note svg {color:#93d69c}
+.site-footer-note svg {color:var(--brand-on-dark)}
 .cms-public-article,.cms-public-page,.cms-markdown {background:var(--paper);color:var(--ink);font:400 17px/1.85 var(--body-font)}
 :is(.cms-public-article,.cms-public-page) h1 {color:var(--strong);font:760 clamp(32px,4vw,52px)/1.17 var(--display)}
 .cms-markdown :is(h2,h3,h4) {color:var(--strong)}
@@ -351,7 +352,7 @@ body:has(dialog[open]) {overflow:hidden}
 .workspace .cms-filter-bar label {flex:1 1 180px}
 .workspace .cms-filter-bar :is(select,input,.cms-input) {min-width:0}
 .workspace :is(.cms-button-danger,.cms-toast-error,.recruitment-form-error,.recruitment-login-error) {color:var(--negative);background:var(--danger-bg);font-size:14px}
-.workspace .cms-button-danger:hover {background:#b32326;color:white}
+.workspace .cms-button-danger:hover {background:var(--brand-dark-red);color:white}
 .workspace :is(.cms-toast-success,.cms-status-published,.recruitment-status-hired){background:var(--success-bg);color:var(--positive)}
 .workspace :is(.cms-toast,.cms-empty-inline,.recruitment-empty,.cms-pagination,.cms-pagination a,.recruitment-toolbar>span) {font-size:14px}
 .workspace :is(.cms-editor-toolbar,.cms-media-upload-panel) {background:var(--canvas);border-color:var(--hairline)}

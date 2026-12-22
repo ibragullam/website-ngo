@@ -4,7 +4,7 @@ import {redirect} from "next/navigation";
 import {requireCmsPermission} from "@/lib/cms-auth";
 import {prisma} from "@/lib/prisma";
 import {recentFailures} from "@/lib/operational-log";
-import {version} from "../../../../../package.json";
+import appPackage from "../../../../../package.json";
 
 type State="Healthy"|"Warning"|"Critical"|"Disabled"|"Not Configured"|"Not Verified";
 type Check=[string,State,string];
@@ -45,7 +45,7 @@ export default async function Health(){
   const mail=env.EMAIL_NOTIFICATIONS_ENABLED==="true"&&env.NGO_DEMO!=="true";
   const errors=recentFailures();
   const checks:Check[]=[
-    ["Application","Healthy","Running · v"+version+" · "+env.APP_ENV],
+    ["Application","Healthy","Running · v"+appPackage.version+" · "+env.APP_ENV],
     ["Database",db?"Healthy":"Critical",db?"Query completed":"Connection check failed"],
     history,media,privateDocs,resumes,evidence("Last successful backup",env.LAST_BACKUP_AT),
     evidence("Last restoration test",env.LAST_RESTORE_TEST_AT),

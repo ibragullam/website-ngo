@@ -1,3 +1,4 @@
+import {postDetails} from "@/features/news/data";
 import { notFound } from "next/navigation";
 import {History} from "@/components/cms/history";
 import Link from "next/link";
@@ -68,7 +69,9 @@ export default async function EditCmsPostPage({
             url: `/uploads/cms/${item.storageKey}`,
           }))}
           values={{
+            ...await postDetails(principal.organizationId,post.id),
             id: post.id,
+            version: post.updatedAt.toISOString(),
             title: post.title,
             slug: post.slug,
             locale: post.locale,

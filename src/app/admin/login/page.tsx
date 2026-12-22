@@ -26,9 +26,9 @@ export default async function StaffLoginPage({
 
   return (
     <AccessPanel staff>
-        <p className="recruitment-login-eyebrow">Hand in Hand Eastern Africa</p>
+        <p className="recruitment-login-eyebrow">Staff access</p>
         <h1 id="access-title">Administration Console</h1>
-        <p>Use your staff account to access your authorized workspace.</p>
+        <p>Sign in to manage your work at Hand in Hand Eastern Africa Tanzania.</p>
         <LoginForm callbackUrl={callbackUrl} />
     </AccessPanel>
   );

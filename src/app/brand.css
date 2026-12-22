@@ -1,0 +1,25 @@
+﻿/* Raw brand values stay stable across themes. Use semantic roles for text. */
+:root {
+  --brand-primary: #50B4E9;
+  --brand-secondary: #C91E26;
+  --brand-indigo: #2E3487;
+  --brand-action: #009EDB;
+  --brand-alternative: #1DA1DB;
+  --brand-light: #DBEEFA;
+  --brand-bright-red: #E31E27;
+  --brand-dark-red: #BC2128;
+  --brand-heading: #100F0D;
+  --brand-text: #231F20;
+  --brand-muted: #777777;
+  --brand-surface: #EFEFEF;
+  --brand-border: #EEEEEE;
+  --brand-white: #FFFFFF;
+  --brand-readable: #00618A;
+  --brand-deep: #18205C;
+  --brand-soft: color-mix(in srgb, var(--brand-light) 42%, white);
+  --brand-on-dark: #A9E5FF;
+  --brand-shadow: 0 4px 18px rgb(25 34 99 / 7%);
+  --brand-hover-shadow: 0 10px 28px rgb(25 34 99 / 13%);
+  --focus-blue: var(--brand-readable);
+  --field-border: #828995;
+}

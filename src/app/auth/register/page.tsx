@@ -21,7 +21,7 @@ export default async function CandidateRegistrationPage({
 }) {
   await connection();
   const session = await auth();
-  if (session?.user?.role === "candidate") redirect("/dashboard");
+
 
   const params = await searchParams;
   const rawCallback = params.callbackUrl;
@@ -31,6 +31,8 @@ export default async function CandidateRegistrationPage({
       /^\/(en|sw|fr)\/(?:work-with-us\/)?careers(?:\/[a-z0-9-]+(?:\/apply)?)?$/.test(rawCallback))
       ? rawCallback
       : "/dashboard";
+
+  if (session?.user?.role === "candidate") redirect(callbackUrl);
 
   return (
     <AccessPanel>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ORGANIZATION_NAME } from "@/lib/branding";
 import localFont from "next/font/local";
+import "./brand.css";
 import "./globals.css";
 import "./studio.css";
 import "./site.css";
@@ -16,6 +17,8 @@ import "./newsletters.css";
 import "./projects.css";
 import "./approach.css";
 import "./training.css";
+import "./brand-components.css";
+import "./news.css";
 
 const headings = localFont({ src: "../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2", variable: "--jakarta", weight: "200 800", display: "swap" });
 const body = localFont({ src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2", variable: "--inter", weight: "100 900", display: "swap" });

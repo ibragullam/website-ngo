@@ -1,4 +1,6 @@
 "use server";
+import {readSource} from "../news/data";
+import {sourceDate} from "../news/model";
 import { approvedTime } from "@/lib/publishing-time";
 import {requireCmsPermission} from "@/lib/cms-auth";
 import {prisma} from "@/lib/prisma";
@@ -34,7 +36,8 @@ export async function workflow(form:FormData){
  fields={title,content,seoTitle,seoDescription,featuredMediaId};
  }
  await checkpoint(tx,p,kind,id,row,false);
- const data={...fields,status:action==="approve"?"PUBLISHED" as const:"DRAFT" as const,publishedAt:action==="approve"?approvedTime(row.publishedAt):null,deletedAt:null};
+ const source=kind==="post"?await readSource(tx,organizationId,id):undefined;
+ const data={...fields,status:action==="approve"?"PUBLISHED" as const:"DRAFT" as const,publishedAt:source?sourceDate(source):action==="approve"?approvedTime(row.publishedAt):null,deletedAt:null};
  if(kind==="page")await tx.cmsPage.update({where:{id,organizationId},data});else await tx.cmsPost.update({where:{id,organizationId},data});
  }
  await writeCmsAudit(tx,p,action,kind,result);return result;

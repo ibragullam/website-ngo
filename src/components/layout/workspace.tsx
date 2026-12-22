@@ -14,6 +14,7 @@ const entries = {
   overview: ["/admin/dashboard","Dashboard",LayoutDashboard],
   website:["/admin/website","Website overview",Globe],
   contactSettings:["/admin/website/contact-settings","Contact details",Settings],
+  traffic:["/admin/traffic","Website traffic",ChartColumn],
   inbox:["/admin/contact-messages","Contact messages",MessagesSquare],
   engagement:["/admin/engagement","Contact channels",MessagesSquare],
   seo:["/admin/seo","Search visibility",Search],
@@ -67,7 +68,7 @@ export function Workspace({ children, name, organization, email, cms, permission
   }
   if(can("procurement:read"))groups.push({title:"Procurement management",keys:["procurement","reports"]});
   if(can("cms:read")){
-    if(can("cms:settings"))groups.push({title:"Engagement",keys:["engagement","inbox"]});
+    if(can("cms:settings"))groups.push({title:"Engagement",keys:["traffic","engagement","inbox"]});
     groups.push({title:"SEO & marketing",keys:["seo"]});
     if(can("cms:users"))groups.push({title:"Users & security",keys:["users"]});
     if(can("cms:settings"))groups.push({title:"System administration",keys:can("cms:users")?["settings","health"]:["settings"]});
@@ -91,7 +92,7 @@ export function Workspace({ children, name, organization, email, cms, permission
   function menu(small:boolean) {
     return <>
       <Link className="workspace-logo" href={home} onClick={()=>drawer.current?.close()}>
-        <SiteBrandLogo className="workspace-mark" />
+        <SiteBrandLogo className="workspace-mark" onDark />
       </Link>
       <nav aria-label="Staff navigation">
         {groups.map(group=>{

@@ -17,6 +17,14 @@ async function move(path,target){
  redirects++;
 }
 for(const [a,b] of Object.entries({"kuhusu-sisi":"who-we-are/about-us",programu:"what-we-do/programs",ajira:"work-with-us/careers",habari:"media/news",mawasiliano:"contact"}))await move("/"+a,"/en/"+b);
+for(const [short,canonical] of Object.entries({
+ "about-us":"who-we-are/about-us","mission-vision":"who-we-are/mission-vision",
+ safeguarding:"what-we-do/safeguarding",partnerships:"what-we-do/partnerships",
+ "our-approach":"what-we-do/our-approach",newsletters:"media/newsletters",procurement:"work-with-us/procurement"
+})){
+ await move("/"+short,"/en/"+canonical);
+ for(const lang of ["en","sw","fr"])await move("/"+lang+"/"+short,"/"+lang+"/"+canonical);
+}
 for(const {path} of entries)if(path&&path!=="staff-hub")await move("/"+path,"/en/"+path);
 for(const lang of ["en","sw","fr"]){
  for(const [a,b] of Object.entries({about:"who-we-are/about-us",programs:"what-we-do/programs",careers:"work-with-us/careers",news:"media/news","careers/example/apply":"work-with-us/careers/example/apply","news/example":"media/news/example"}))await move("/"+lang+"/"+a,"/"+lang+"/"+b);
@@ -39,6 +47,11 @@ const xml=await (await get("/sitemap.xml")).text();
 const urls=Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]);
 assert.ok(urls.length>0);
 assert.equal(new Set(urls).size,urls.length);
+for(const lang of ["en","sw","fr"]){
+ for(const path of ["site-map","projects/locations","what-we-do/safeguarding"]){
+  assert.ok(urls.includes(base+urlFor(lang,path)),path);
+ }
+}
 for(const url of urls){
  assert.ok(url.startsWith(base+"/")&&!/\/(admin|auth|api|staff-hub|dashboard|apply)(\/|$)/.test(url),url);
  const r=await get(url.slice(base.length)),html=await r.text();
@@ -83,8 +96,8 @@ for(const theme of ["light","dark"]){
     const expected=n.links;
     assert.deepEqual(await list.locator("a").allTextContents(),expected.map(c=>c.label[lang]));
     assert.deepEqual(await list.locator("a").evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),expected.map(c=>urlFor(lang,c.path)));
-    assert.equal(await list.locator('a[href="/'+lang+'/what-we-do"]').count(),n.id==="work"?1:0);
-    assert.equal(await list.locator('a[href^="/'+lang+'/media/"]').count(),n.id==="media"?3:0);
+    assert.equal(await list.locator('a[href="/'+lang+'/what-we-do/programs"]').count(),n.id==="work"?1:0);
+    assert.equal(await list.locator('a[href^="/'+lang+'/media/"]').count(),n.id==="media"?4:0);
     if(lang==="en"&&n.id==="media"&&[390,1440].includes(width))await page.screenshot({path:dir+"/media-"+width+"-"+theme+".jpg"});
     const box=await list.boundingBox();
     assert.ok(box.x>=-1&&box.x+box.width<=width+1,lang+width+n.id);

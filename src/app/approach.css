@@ -1,4 +1,4 @@
-.enterprise{--ruby:#b81935;--sky:#65c7ed;background:linear-gradient(105deg,var(--paper),var(--tint));padding-block:clamp(42px,5vw,82px);color:var(--strong)}
+.enterprise{--ruby:var(--brand-secondary);--sky:var(--brand-primary);background:var(--tint);padding-block:clamp(42px,5vw,82px);color:var(--strong)}
 .enterprise-grid{display:grid;align-items:center;grid-template-columns:minmax(0, .8fr) minmax(0,1.2fr);gap:4%}
 .enterprise-intro #enterprise-title{font:800 clamp(2.35rem,4.3vw,4.6rem)/1.12 var(--jakarta),sans-serif;letter-spacing:-.05em;margin:14px 0 24px;color:inherit}
 .enterprise-intro p,.enterprise-details p{color:var(--body-text);line-height:1.77;margin:0 0 15px;font-size:clamp(1rem,1.2vw,1.13rem)}

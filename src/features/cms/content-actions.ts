@@ -1,4 +1,7 @@
 "use server";
+import { readSource } from "../news/data";
+import { sourceSchema, sourceDate, hashtags, sourceKey, featureKey, instagramUrl } from "../news/model";
+import {logFailure} from "@/lib/operational-log";
 import { parseMinute } from "@/lib/publishing-time";
 import {checkpoint,validBlocks} from "./history";
 
@@ -136,6 +139,16 @@ export async function saveCmsPost(
   if (!parsed.success) {
     return contentResult("Check the post fields and try again.");
   }
+  const importing = formData.has("importInstagram");
+  const original = importing ? sourceSchema.safeParse({
+    url:formString(formData,"instagramUrl").trim(),
+    caption:formString(formData,"content").replace(/\r\n/g,"\n"),
+    date:formString(formData,"instagramDate"),
+    mediaId:parsed.data.featuredMediaId,
+  }).data : undefined;
+  if(importing && (!original || !parsed.data.excerpt || !formData.has("verified") || parsed.data.id))
+    return contentResult("Check the Instagram post or reel URL, caption, date, excerpt, approved image and verification box.");
+  if(original && sourceDate(original)>new Date())return contentResult("The original date cannot be in the future.");
   const schedule=formString(formData,"publishAt");
   const date=parseMinute(schedule,"UTC");
   if(schedule&&!date)return contentResult("Invalid UTC date.");
@@ -152,10 +165,11 @@ export async function saveCmsPost(
     .filter((value): value is string => typeof value === "string");
   const postId = parsed.data.id;
   if(postId&&parsed.data.status==="PUBLISHED"&&await prisma.cmsSetting.findFirst({where:{organizationId:principal.organizationId,key:"review:post:"+postId}}))return contentResult("Use the review panel to approve this submission or return it to draft.");
-  let savedId = postId;
+  const version = formString(formData,"version");
+  let saved: {id:string;updatedAt:Date};
 
   try {
-    savedId = await prisma.$transaction(async (transaction) => {
+    saved = await prisma.$transaction(async (transaction) => {
       const current = postId
         ? await transaction.cmsPost.findFirst({
             where: {
@@ -166,8 +180,11 @@ export async function saveCmsPost(
             
           })
         : null;
+      if (current && version !== current.updatedAt.toISOString()) throw new Error("Concurrent edit");
       if (postId && !current) throw new Error("Post not found.");
 
+      const source = original ?? (postId ? await readSource(transaction,principal.organizationId,postId) : undefined);
+      if(source && (!featuredMediaId || !parsed.data.excerpt)) throw new Error("Missing source fields");
       const data = {
         title: parsed.data.title,
         slug: parsed.data.slug ? normalized.slug : current?.slug??normalized.slug,
@@ -175,7 +192,7 @@ export async function saveCmsPost(
         excerpt: parsed.data.excerpt || null,
         content: parsed.data.content,
         status: parsed.data.status as CmsContentStatus,
-        publishedAt:
+        publishedAt: source ? sourceDate(source) :
           parsed.data.status === "PUBLISHED"
             ? date ?? (current?.publishedAt && current.publishedAt<new Date()?current.publishedAt:new Date())
             : formString(formData,"status")==="REVIEW" ? date : null,
@@ -186,9 +203,9 @@ export async function saveCmsPost(
       await protectSlug(transaction,principal.organizationId,"post",data.locale,data.slug,current);
       const post = current
         ? await transaction.cmsPost.update({
-            where: { id: current.id },
+            where: { id: current.id, updatedAt: current.updatedAt, deletedAt:null },
             data,
-            select: { id: true },
+            select: { id: true, updatedAt:true },
           })
         : await transaction.cmsPost.create({
             data: {
@@ -196,14 +213,29 @@ export async function saveCmsPost(
               organizationId: principal.organizationId,
               authorId: principal.userId,
             },
-            select: { id: true },
+            select: { id: true, updatedAt:true },
           });
+      const organizationId = principal.organizationId;
+      if(original) {
+        const shortcode = instagramUrl.exec(original.url)![1];
+        await transaction.cmsSetting.createMany({data:[
+          {organizationId,key:sourceKey(post.id),value:original},
+          {organizationId,key:"news:instagram:"+shortcode,value:post.id},
+        ]});
+      }
+      const key = featureKey(post.id);
+      if(formData.has("featured")) {
+        await transaction.cmsSetting.upsert({where:{organizationId_key:{organizationId,key}},
+          create:{organizationId,key,value:true},update:{value:true}});
+      } else {
+        await transaction.cmsSetting.deleteMany({where:{organizationId,key}});
+      }
       await syncPostRelations(
         transaction,
         post.id,
         principal.organizationId,
         categoryIds,
-        formString(formData, "tags")
+        [formString(formData, "tags"), ...hashtags(source?.caption ?? "")].join(",")
       );
       await writeCmsAudit(
         transaction,
@@ -213,9 +245,11 @@ export async function saveCmsPost(
         post.id
       );
       await checkpoint(transaction,principal,"post",post.id,current,formString(formData,"status")==="REVIEW");
-      return post.id;
+      return post;
     });
   } catch (error) {
+    if(error instanceof Error && error.message==="Missing source fields") return contentResult("Keep an excerpt and an approved image for this Instagram story.");
+    if(original && isUniqueConstraintError(error))return contentResult("This Instagram post or URL slug already exists. Check the posts and archive before importing.");
     if (isUniqueConstraintError(error)||error instanceof Error&&error.message==="Reserved former URL") {
       return contentResult("That slug is already in use for this language.");
     }
@@ -228,15 +262,22 @@ export async function saveCmsPost(
     ) {
       return contentResult(error.message);
     }
-    throw error;
+    if ((error instanceof Error && error.message==="Concurrent edit") ||
+        (error instanceof Prisma.PrismaClientKnownRequestError && error.code==="P2025")) {
+      return contentResult("This post changed after you opened it. Your edits are still here. Copy them before reloading, or open the latest version in another tab to compare.");
+    }
+    logFailure("cms.post.save_failed",error);
+    return contentResult("We could not confirm the save. Your edits are still here. Check the latest version before trying again.");
   }
 
   revalidatePath("/admin");
   revalidatePath("/admin/cms");
   revalidatePath("/admin/cms/posts");
+  revalidatePath("/[lang]", "page");
+  revalidatePath("/[lang]/media/news/[slug]", "page");
   revalidatePath(`/${parsed.data.locale}/media/news`);
-  if (!postId && savedId) redirect(`/admin/cms/posts/${savedId}`);
-  return { error: null, success: "Post saved." };
+  if (!postId) redirect(`/admin/cms/posts/${saved.id}`);
+  return { error: null, success: "Post saved.", version:saved.updatedAt.toISOString() };
 }
 
 export async function deleteCmsPost(formData: FormData) {
@@ -256,6 +297,8 @@ export async function deleteCmsPost(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath("/admin/cms");
   revalidatePath("/admin/cms/posts");
+  revalidatePath("/[lang]", "page");
+  revalidatePath("/[lang]/media/news/[slug]", "page");
   revalidatePath(`/${post.locale}/media/news`);
 }
 
@@ -294,10 +337,11 @@ export async function saveCmsPage(
   if(parsed.data.slug?.endsWith("-"))return contentResult("Complete the collection slug after the hyphen.");
   const pageId = parsed.data.id;
   if(pageId&&parsed.data.status==="PUBLISHED"&&await prisma.cmsSetting.findFirst({where:{organizationId:principal.organizationId,key:"review:page:"+pageId}}))return contentResult("Use the review panel to approve this submission or return it to draft.");
-  let savedId = pageId;
+  const version = formString(formData,"version");
+  let saved: {id:string;updatedAt:Date};
 
   try {
-    savedId = await prisma.$transaction(async (transaction) => {
+    saved = await prisma.$transaction(async (transaction) => {
       const current = pageId
         ? await transaction.cmsPage.findFirst({
             where: {
@@ -308,6 +352,7 @@ export async function saveCmsPage(
             
           })
         : null;
+      if (current && version !== current.updatedAt.toISOString()) throw new Error("Concurrent edit");
       if (pageId && !current) throw new Error("Page not found.");
 
       const data = {
@@ -327,9 +372,9 @@ export async function saveCmsPage(
       await protectSlug(transaction,principal.organizationId,"page",data.locale,data.slug,current);
       const page = current
         ? await transaction.cmsPage.update({
-            where: { id: current.id },
+            where: { id: current.id, updatedAt: current.updatedAt, deletedAt:null },
             data,
-            select: { id: true },
+            select: { id: true, updatedAt:true },
           })
         : await transaction.cmsPage.create({
             data: {
@@ -337,7 +382,7 @@ export async function saveCmsPage(
               organizationId: principal.organizationId,
               authorId: principal.userId,
             },
-            select: { id: true },
+            select: { id: true, updatedAt:true },
           });
       await writeCmsAudit(
         transaction,
@@ -347,7 +392,7 @@ export async function saveCmsPage(
         page.id
       );
       await checkpoint(transaction,principal,"page",page.id,current,formString(formData,"status")==="REVIEW");
-      return page.id;
+      return page;
     });
   } catch (error) {
     if (isUniqueConstraintError(error)||error instanceof Error&&error.message==="Reserved former URL") {
@@ -356,15 +401,20 @@ export async function saveCmsPage(
     if (error instanceof Error && error.message === "Page not found.") {
       return contentResult(error.message);
     }
-    throw error;
+    if ((error instanceof Error && error.message==="Concurrent edit") ||
+        (error instanceof Prisma.PrismaClientKnownRequestError && error.code==="P2025")) {
+      return contentResult("This page changed after you opened it. Your edits are still here. Copy them before reloading, or open the latest version in another tab to compare.");
+    }
+    logFailure("cms.page.save_failed",error);
+    return contentResult("We could not confirm the save. Your edits are still here. Check the latest version before trying again.");
   }
 
   revalidatePath("/admin");
   revalidatePath("/admin/cms");
   revalidatePath("/admin/cms/pages");
   revalidatePath(`/${parsed.data.locale}/${pagePath(normalized.slug)}`);
-  if (!pageId && savedId) redirect(`/admin/cms/pages/${savedId}`);
-  return { error: null, success: "Page saved." };
+  if (!pageId) redirect(`/admin/cms/pages/${saved.id}`);
+  return { error: null, success: "Page saved.", version:saved.updatedAt.toISOString() };
 }
 
 export async function deleteCmsPage(formData: FormData) {
@@ -574,11 +624,12 @@ export async function changeCmsPostStatus(formData: FormData) {
   });
   if (!current||await prisma.cmsSetting.findFirst({where:{organizationId:principal.organizationId,key:"review:post:"+id}})) return;
   await prisma.$transaction(async (transaction) => {
+    const source = await readSource(transaction,principal.organizationId,id);
     await transaction.cmsPost.update({
       where: { id },
       data: {
         status: status.data as CmsContentStatus,
-        publishedAt:
+        publishedAt: source ? sourceDate(source) :
           status.data === "PUBLISHED"
             ? current.publishedAt ?? new Date()
             : null,
@@ -587,5 +638,7 @@ export async function changeCmsPostStatus(formData: FormData) {
     await writeCmsAudit(transaction, principal, "status_changed", "post", id);
   });
   revalidatePath("/admin/cms/posts");
+  revalidatePath("/[lang]", "page");
+  revalidatePath("/[lang]/media/news/[slug]", "page");
   revalidatePath(`/${current.locale}/media/news`);
 }

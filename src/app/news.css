@@ -1,0 +1,70 @@
+.dispatch { padding-block:var(--section-gap); background:var(--tint); }
+.dispatch-heading,.dispatch-controls,.dispatch-links,.dispatch-links a,.dispatch-all,.dispatch-meta {
+  display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;
+}
+.dispatch-heading {justify-content:space-between;margin-bottom:var(--space-8)}
+.dispatch-heading h2 {font:800 clamp(1.85rem,3.6vw,3.25rem)/1.15 var(--display);letter-spacing:-.045em;color:var(--ink)}
+.dispatch-heading h2::before {content:"";display:block;width:52px;height:4px;background:var(--brand-primary);margin-bottom:16px}
+.dispatch-controls {font:600 .9rem var(--body-font);font-variant-numeric:tabular-nums;color:var(--body-text)}
+.dispatch-controls button {width:44px;height:44px;border:1px solid var(--link);border-radius:50%;display:grid;place-items:center;color:var(--link)}
+.dispatch-controls button:hover {background:var(--action);color:white}
+.dispatch-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:var(--space-6)}
+.dispatch .dispatch-grid {margin-top:var(--space-8)}
+.dispatch-lead,.dispatch-card {border-radius:var(--panel);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow-wrap:anywhere}
+.dispatch-lead {background:var(--brand-indigo);color:white;--ring-color:var(--brand-on-dark)}
+.dispatch-card {background:var(--paper);color:var(--ink);border:1px solid var(--hairline);transition:box-shadow var(--lift),transform var(--lift)}
+.dispatch-photo {position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--tint)}
+.dispatch-photo img {object-fit:cover;transition:transform .55s var(--ease-out)}
+.dispatch-photo::after {content:"";position:absolute;inset:65% 0 0;background:linear-gradient(transparent,rgb(12 15 59 / 24%));pointer-events:none}
+.dispatch-copy {display:flex;flex:1;flex-direction:column;padding:clamp(20px,2vw,30px);gap:var(--space-4);justify-content:center}
+.dispatch-lead .dispatch-copy {padding:clamp(24px,4vw,64px);gap:var(--space-5)}
+.dispatch-meta {font-size:.875rem;color:var(--quiet);gap:8px 16px}
+.dispatch-meta span {font-size:.77rem;letter-spacing:.07em;text-transform:uppercase;font-weight:750;color:var(--link)}
+.dispatch-lead .dispatch-meta span,.dispatch-lead .dispatch-links a {color:var(--brand-on-dark)}
+.dispatch-copy h3 {font:750 clamp(1.25rem,1.45vw,1.55rem)/1.26 var(--display);letter-spacing:-.025em;color:inherit;margin:0}
+.dispatch-lead h3 {font-size:clamp(1.55rem,2.55vw,2.65rem);line-height:1.17}
+.dispatch-copy p,.news-original p {font:400 1rem/1.65 var(--body-font);color:var(--body-text);margin:0}
+.dispatch-lead p,.dispatch-lead .dispatch-meta {color:var(--brand-light)}
+.dispatch-card .dispatch-links {margin-top:auto}
+.dispatch-links {gap:4px 20px}
+.dispatch-links a,.dispatch-all {font-weight:700;color:var(--link);min-height:44px;gap:7px}
+.dispatch-links a:hover,.dispatch-copy h3 a:hover {text-decoration:underline;text-underline-offset:4px}
+.dispatch-links svg,.dispatch-all svg {transition:transform var(--lift)}
+.dispatch-links a:hover svg,.dispatch-all:hover svg {transform:translateX(4px)}
+.dispatch-all {margin:var(--space-8) auto 0;padding:12px 20px;width:fit-content;border-radius:var(--control);background:var(--action);color:white;justify-content:center}
+.dispatch-all:hover {background:var(--action-hover)}
+.dispatch-more {margin-top:var(--space-6)}
+.news-original {margin-block:var(--space-8);padding-left:var(--space-5);border-left:4px solid var(--brand-primary)}
+.news-original p,.news-import p {white-space:pre-wrap;overflow-wrap:anywhere;margin-block:var(--space-4)}
+.news-import {padding:var(--space-5);background:var(--tint);border-radius:var(--control)}
+.news-import legend {font-weight:700}
+.news-import label {display:block;margin-block:12px}
+.news-import a {color:var(--link);text-decoration:underline}
+.news-proof {object-fit:contain;max-height:240px}
+@media(min-width:850px) {
+  .dispatch-lead:has(.dispatch-photo) {display:grid;grid-template-columns:52% 48%}
+  .dispatch-lead .dispatch-photo {aspect-ratio:auto;min-height:390px}
+}
+@media(hover:hover) {
+  .dispatch-card:hover {transform:translateY(-4px);box-shadow:var(--brand-hover-shadow)}
+  :is(.dispatch-lead,.dispatch-card):hover img {transform:scale(1.035)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .dispatch-enter,.dispatch-lead {animation:dispatch-in .46s var(--ease-out) backwards}
+  .dispatch-enter:nth-child(3n+2) {animation-delay:75ms}
+  .dispatch-enter:nth-child(3n) {animation-delay:150ms}
+  @keyframes dispatch-in {from {opacity:0;transform:translateY(10px)}}
+}
+.dispatch-loading {padding-block:var(--section-gap);color:var(--quiet);min-height:18rem}
+.dispatch-loading::before {content:"";display:inline-block;width:1rem;height:1rem;border:3px solid var(--brand-primary);border-right-color:transparent;border-radius:50%;margin-right:.6rem}
+@media(prefers-reduced-motion:no-preference) {
+  .dispatch-loading::before {animation:dispatch-spin .85s linear infinite}
+  @keyframes dispatch-spin {to {transform:rotate(1turn)}}
+}
+
+.dispatch-grid:has(> .dispatch-lead:only-child) {grid-template-columns:1fr}
+/* The original CHAMPS file includes an unrelated text margin on the left. */
+.dispatch-photo[data-legacy] img {scale:1.2;transform-origin:right center;object-position:right 18%}
+.cms-public-article .cms-public-article-image[src*="news-champs-malnutrition"] {
+  aspect-ratio: 1.6;object-fit:cover;object-position:right 16%;clip-path:inset(0 0 0 16%);margin-left:-16%;width:116%;max-width:none;
+}

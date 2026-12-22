@@ -130,6 +130,7 @@ enum CmsContentStatus {
 }
 
 model Organization {
+  traffic            WebsiteTraffic[]
   jobAlerts CandidateJobAlert[]
   id                 String                   @id @default(uuid()) @db.Uuid
   name               String
@@ -858,4 +859,17 @@ model CandidateJobAlert {
 
   @@id([candidateId, organizationId])
   @@index([organizationId, enabled, deliveredThrough])
+}
+
+// Daily aggregates, scoped to the organization. No raw client identifiers.
+model WebsiteTraffic {
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  day            DateTime     @db.Date
+  path           String       @db.VarChar(240)
+  device         String       @db.VarChar(12)
+  visitor        String       @db.Char(64)
+  views          Int          @default(1)
+
+  @@id([organizationId, day, path, device, visitor])
 }

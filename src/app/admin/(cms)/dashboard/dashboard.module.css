@@ -1,0 +1,18 @@
+﻿.toolbar,.toolbar>div,.toolbar nav,.toolbar button,.toolbar a {
+  display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);
+}
+.toolbar {justify-content:space-between;gap:16px;font-size:.9rem;color:var(--quiet)}
+.toolbar button,.toolbar a {
+  min-height:44px;padding:8px 14px;font-weight:650;color:var(--link);
+  background:var(--paper);border:1px solid var(--hairline);border-radius:var(--control);
+}
+.toolbar :is(a,button):hover {background:var(--tint)}
+.toolbar a[aria-current] {background:var(--brand-indigo);color:white}
+.dashboard progress {width:100%;accent-color:var(--action)}
+.dashboard :global(.studio-tile) strong {color:var(--link);overflow-wrap:anywhere}
+.dashboard time {font-variant-numeric:tabular-nums}
+.warning {padding:16px;border-inline-start:4px solid var(--negative);background:var(--danger-bg);color:var(--negative)}
+@media (max-width:560px) {
+  .toolbar a {padding-inline:10px}
+  .dashboard :global(.cms-activity-list) li {align-items:flex-start;flex-direction:column}
+}

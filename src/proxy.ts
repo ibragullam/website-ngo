@@ -1,3 +1,4 @@
+import {staffReturnPath} from "@/lib/staff-callback";
 import {projects} from "@/lib/project-directory";
 import {editions} from "@/features/newsletters/catalog";
 import {hosted,requestAllowed} from "@/config/runtime";
@@ -19,6 +20,11 @@ function missing(lang:Locale){
 // Cache Components sends the shell before a page can report a missing database row.
 async function check(req:NextRequest){
   const [,lang,...parts]=req.nextUrl.pathname.split("/");
+  if(lang==="admin"){
+    const headers = new Headers(req.headers);
+    headers.set("x-staff-return",staffReturnPath(req.nextUrl.pathname,req.nextUrl.searchParams));
+    return NextResponse.next({request:{headers}});
+  }
   if(!isLocale(lang))return NextResponse.next();
   const path=parts.join("/");
   if(path==="work-with-us/tenders"||path==="work-with-us/consultancies"){
@@ -72,6 +78,7 @@ export async function proxy(req:NextRequest){
   }
   const response=await check(req);
   response.headers.set("X-Request-ID",correlation);
+  if(/^\/admin(?:\/|$)/.test(req.nextUrl.pathname)) response.headers.set("Cache-Control","private, no-store");
   if(hosted(process.env)) response.headers.set("Strict-Transport-Security","max-age=31536000");
   if(process.env.APP_ENV==="staging") response.headers.set("X-Robots-Tag","noindex, nofollow");
   if(localPreview(req.headers.get("host"))){

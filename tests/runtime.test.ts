@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {randomBytes} from "node:crypto";
-import {requestAllowed,validateRuntime} from "../src/config/runtime";
+import {matchesSiteOrigin,requestAllowed,validateRuntime} from "../src/config/runtime";
 import {logFailure} from "../src/lib/operational-log";
 
 const secret = () => randomBytes(32).toString("hex");
@@ -36,4 +36,16 @@ test("Operational log omits exception and attached details",t=>{
   const data=JSON.stringify(out.mock.calls[0].arguments);
   assert.ok(!data.includes(env.AUTH_SECRET));
   assert.match(data,/operation/);
+});
+
+test("Candidate registration accepts only the configured public origin behind a proxy",()=>{
+  const local={SITE_URL:"http://localhost:8080"};
+  const headers=new Headers({host:"localhost:3000",origin:local.SITE_URL});
+  assert.ok(matchesSiteOrigin(headers,local));
+  for(const origin of ["http://localhost:3000","https://other.invalid","null"]){
+    headers.set("origin",origin);
+    assert.equal(matchesSiteOrigin(headers,local),false);
+  }
+  headers.delete("origin");
+  assert.equal(matchesSiteOrigin(headers,local),false);
 });

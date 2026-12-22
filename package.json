@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
+    "build:xampp": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start-xampp.ps1 -BuildOnly",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -13,7 +14,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "test": "tsx --test tests/recruitment-validation.test.ts tests/cms-markdown.test.tsx tests/procurement-status.test.mjs tests/readiness.test.ts tests/runtime.test.ts tests/advice.test.ts tests/contact.test.ts"
+    "test": "tsx --test tests/recruitment-validation.test.ts tests/cms-markdown.test.tsx tests/procurement-status.test.mjs tests/readiness.test.ts tests/runtime.test.ts tests/advice.test.ts tests/contact.test.ts tests/news.test.ts tests/admin.test.ts tests/traffic.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

@@ -45,7 +45,7 @@ export function CandidateRegistrationForm({ callbackUrl }: { callbackUrl: string
         setServerError(errorMessage);
         return;
       }
-      router.push(`/auth/login?registered=1&callbackUrl=${encodeURIComponent(callbackUrl)}`);
+      router.replace(`/auth/login?registered=1&callbackUrl=${encodeURIComponent(callbackUrl)}`);
     } catch {
       setServerError("The registration request failed. Check your connection and try again.");
     }
@@ -69,7 +69,7 @@ export function CandidateRegistrationForm({ callbackUrl }: { callbackUrl: string
         {errors.phone ? <small role="alert">{errors.phone.message}</small> : null}
       </label>
       <label>
-        Password
+        Password (12 to 128 characters)
         <PasswordField autoComplete="new-password"  {...register("password")} />
         {errors.password ? <small role="alert">{errors.password.message}</small> : null}
       </label>

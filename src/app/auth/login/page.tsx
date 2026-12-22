@@ -34,9 +34,10 @@ export default async function CandidateLoginPage({
 }) {
   await connection();
   const session = await auth();
-  if (session?.user?.role === "candidate") redirect("/dashboard");
+
 
   const params = await searchParams;
+  if (session?.user?.role === "candidate") redirect(safeCallbackUrl(params.callbackUrl));
   return (
     <AccessPanel>
         <p className="recruitment-login-eyebrow">Job Seeker Portal</p>

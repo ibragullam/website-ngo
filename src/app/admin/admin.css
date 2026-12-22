@@ -1234,3 +1234,21 @@
 }
 
 }
+.staff-warning,.staff-offline,.access #login-error {
+  padding:14px 16px;background:var(--danger-bg);color:var(--negative);
+  border-inline-start:4px solid currentColor;border-radius:var(--control);
+  font-size:.94rem;line-height:1.55;overflow-wrap:anywhere;
+}
+.staff-warning a {text-decoration:underline;font-weight:700}
+.staff-offline {
+  display:flex;gap:12px;align-items:center;justify-content:center;
+  position:sticky;top:0;z-index:100;
+}
+.staff-offline svg {flex:none}
+.workspace .cms-form-actions {display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.workspace .cms-form-actions [role=status] {font-size:.9rem;color:var(--quiet);font-weight:600}
+.access .staff-signin {display:grid;gap:18px}
+.access .staff-signin>button {width:100%;min-height:48px;font-size:1rem}
+.access .staff-signin input {font-size:16px;min-height:48px}
+.access .staff-signin details {font-size:.9rem;line-height:1.6;color:var(--body-text)}
+.access .staff-signin summary {color:var(--link);font-weight:650;padding:8px 0}

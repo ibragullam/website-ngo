@@ -4,9 +4,9 @@
 .journal h2{font-size:clamp(1.6rem,2.5vw,2.15rem)}
 .journal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,3vw,42px)}
 .journal-card{display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:var(--paper);border:1px solid var(--hairline);box-shadow:var(--shadow)}
-.journal-card:first-child{grid-column:1/-1;display:grid;grid-template-columns:1.05fr 1fr;background:#102f49;color:#fff}
+.journal-card:first-child{grid-column:1/-1;display:grid;grid-template-columns:1.05fr 1fr;background:var(--brand-indigo);color:#fff}
 .journal-card:first-child h2{font-size:clamp(2rem,4.1vw,3.6rem);color:white}
-.journal-card:first-child .journal-copy{padding:clamp(28px,4vw,62px);--body-text:#dfebf3;--link:#aee2ff}
+.journal-card:first-child .journal-copy{padding:clamp(28px,4vw,62px);--body-text:#dfebf3;--link:var(--brand-on-dark)}
 .journal-image{position:relative;display:block;min-height:100%;overflow:hidden}
 .journal-card:not(:first-child) .journal-image{min-height:0;aspect-ratio:1.9}
 .journal-image img{object-fit:cover;object-position:50% 38%;transition:transform .45s}
@@ -17,8 +17,8 @@
 .journal-actions{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:auto}
 .journal>.journal-actions{justify-content:space-between}
 .journal-read,.journal-file,.journal-original span{display:inline-flex;align-items:center;justify-content:center;gap:9px;color:var(--link);font-size:.94rem;font-weight:700;min-height:44px}
-.journal-read{color:white;background:#215989;border-radius:32px;padding:14px 23px}
-.journal-card:first-child .journal-read{background:white;color:#163854}
+.journal-read{color:white;background:var(--brand-readable);border-radius:32px;padding:14px 23px}
+.journal-card:first-child .journal-read{background:white;color:var(--brand-deep)}
 .journal a:hover{text-decoration:underline;text-underline-offset:4px}
 .journal a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
 .journal-intro{max-width:850px;margin:48px 0 32px}
@@ -47,11 +47,11 @@
 .journal-intro .journal-feature{margin-top:16px}
 .journal-photos a{position:relative}
 .journal-photos a span{position:absolute;right:10px;bottom:10px;color:white;background:#0d203cd9;display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
-.journal-zoom{margin:auto;padding:0;background:#0a1c2d;color:white;border:0;border-radius:16px;max-width:95vw;max-height:94dvh;width:min(95vw,1120px)}
+.journal-zoom{margin:auto;padding:0;background:var(--brand-deep);color:white;border:0;border-radius:16px;max-width:95vw;max-height:94dvh;width:min(95vw,1120px)}
 .journal-zoom::backdrop{background:#061426de}
 .journal-zoom img{object-fit:contain;width:100%;height:calc(90dvh - 70px)}
 .journal-zoom footer,.journal-zoom button,.journal-zoom a{display:flex;align-items:center;justify-content:center;gap:10px;color:white}
-.journal-zoom button,.journal-zoom a{border-radius:50%;background:#163651;min-width:44px;min-height:44px;cursor:pointer}
+.journal-zoom button,.journal-zoom a{border-radius:50%;background:var(--brand-deep);min-width:44px;min-height:44px;cursor:pointer}
 .journal-zoom footer{padding:10px;font-size:.9rem;flex-wrap:wrap}
 .journal-zoom div>button{position:absolute;right:12px;top:12px}
 body:has(.journal-zoom[open]){overflow:hidden}
@@ -60,6 +60,6 @@ body:has(.journal-zoom[open]){overflow:hidden}
 .journal-sales :is(td,th){padding:12px 6px;border-bottom:1px solid var(--hairline);text-align:right;font-variant-numeric:tabular-nums}
 .journal-sales th:first-child{text-align:left}
 .journal-sales td{white-space:nowrap}
-.journal-sales thead{background:#163651;color:white}
+.journal-sales thead{background:var(--brand-deep);color:white}
 .journal-sales tbody tr:last-child{background:var(--tint);font-weight:700}
 @media(max-width:780px){.journal .journal-intro{grid-template-columns:1fr}.journal-zoom footer{gap:6px}}

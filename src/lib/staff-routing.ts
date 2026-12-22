@@ -5,13 +5,7 @@ import {rights} from "@/features/procurement/data";
 
 export const staffLogin="/admin/login?callbackUrl=%2Fadmin";
 
-export function safeStaffCallback(value:unknown):string {
-  if(typeof value!=="string"||value.length>1024)return "/admin";
-  const path=value.split("?")[0];
-  if(!/^\/admin(?:\/(?:dashboard|website|content|procurement|users|settings|engagement|seo)|\/(?:cms|recruitment)(?:\/[a-z0-9_-]+)*)?$/.test(path))return "/admin";
-  if(/[\x00-\x20\\#]/.test(value))return "/admin";
-  return value;
-}
+export { safeStaffCallback } from "./staff-callback";
 
 export async function staffDestination(){
   const user=(await auth())?.user;

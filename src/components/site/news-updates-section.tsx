@@ -1,102 +1,104 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { labels, type Story } from "@/features/news/model";
+import type { Locale } from "@/lib/locales";
 
-export type NewsUpdateItem = {
-  title: string;
-  excerpt: string | null;
-  slug: string;
-  publishedAt: string | null;
-  imageUrl: string | null;
-  imageAlt: string | null;
-};
+type Feed = { locale: Locale; items: Story[] };
 
-export function NewsUpdatesSection({
-  locale,
-  title,
-  items,
-}: {
-  locale: "en" | "sw" | "fr";
-  title: string;
-  items: NewsUpdateItem[];
-}) {
-  const [active, setActive] = useState(0);
+function StoryCard({ item, locale, lead = false }: { item: Story; locale: Locale; lead?: boolean }) {
+  const copy = labels[locale];
+  const url = `/${locale}/media/news/${item.slug}`;
+  return (
+    <article className={lead ? "dispatch-lead" : "dispatch-card"}>
+      {item.imageUrl && (
+        <div className="dispatch-photo" data-legacy={item.imageUrl === "/news-champs-malnutrition.jpg" || undefined}>
+          <Image alt={item.imageAlt} src={item.imageUrl} fill sizes={lead ? "(max-width: 849px) 95vw, 660px" : "(max-width: 700px) 94vw, 420px"} loading="lazy" />
+        </div>
+      )}
+      <div className="dispatch-copy">
+        <div className="dispatch-meta">
+          <span>{item.category}</span>
+          <time dateTime={item.date}>{new Date(item.date).toLocaleDateString(locale, {
+            day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+          })}</time>
+        </div>
+        <h3><Link href={url}>{item.title}</Link></h3>
+        {item.excerpt && <p>{item.excerpt}</p>}
+        <div className="dispatch-links">
+          <Link href={url}>{copy.read}<span className="sr-only"> · {item.title}</span><ArrowRight aria-hidden size={19}/></Link>
+          {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noreferrer">
+            {copy.source}<ArrowUpRight aria-hidden size={16}/>
+          </a>}
+        </div>
+      </div>
+    </article>
+  );
+}
 
+export function NewsCards({items, locale, archive = false}: Feed & {archive?: boolean}) {
+  const grid = useRef<HTMLDivElement>(null);
+  const [count, setCount] = useState(12);
+  const visible = archive ? items.slice(0, count) : items;
   useEffect(() => {
-    if (items.length < 2) return;
-    const timer = window.setInterval(() => {
-      setActive((current) => (current + 1) % items.length);
-    }, 6500);
-    return () => window.clearInterval(timer);
-  }, [items.length]);
-
-  if (!items.length) return null;
-
-  function move(direction: -1 | 1) {
-    setActive((current) => (current + direction + items.length) % items.length);
-  }
-
-  const item = items[active];
+    if (!grid.current || !window.IntersectionObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("dispatch-enter");
+        observer.unobserve(entry.target);
+      }
+    });
+    grid.current.querySelectorAll(".dispatch-card:not(.dispatch-enter)").forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, [count, items]);
 
   return (
-    <section className="site-news-updates" aria-labelledby="news-updates-title">
+    <>
+      {archive && <h2 className="sr-only">{labels[locale].latest}</h2>}
+      <div className="dispatch-grid" ref={grid}>
+        {visible.map(item => <StoryCard key={item.slug} item={item} locale={locale} lead={archive && items.length === 1}/>)}
+      </div>
+      {visible.length < items.length && <button type="button" className="site-button dispatch-more"
+        onClick={() => {
+          const next = visible.length;
+          setCount(n => n + 12);
+          requestAnimationFrame(() => grid.current?.querySelectorAll<HTMLAnchorElement>("h3 a")[next]?.focus());
+        }}>
+        {{en:"Show more stories",sw:"Onyesha zaidi",fr:"Voir plus d’articles"}[locale]}
+      </button>}
+    </>
+  );
+}
+
+export function NewsUpdatesSection({locale, title, items, limit}: Feed & {title:string; limit:number}) {
+  const [index, setIndex] = useState(0);
+  if (!items.length) return null;
+  const copy = labels[locale];
+  const featured = items.filter(item => item.featured);
+  const slides = featured.length ? featured.slice(0, limit) : items.slice(0, items.length > 2 ? Math.min(3, items.length - 1) : items.length);
+  const cards = items.slice(0, limit).filter(item => !slides.includes(item));
+  const active = index % slides.length;
+  const item = slides[active];
+  return (
+    <section className="dispatch" aria-labelledby="news-updates-title">
       <div className="site-container">
-        <h2 id="news-updates-title">{title}</h2>
-        <div className="site-news-carousel">
-          <div className="site-news-copy" aria-live="polite">
-            <h3>
-              <Link href={`/${locale}/media/news/${item.slug}`}>{item.title}</Link>
-            </h3>
-            {item.excerpt ? <p>{item.excerpt}</p> : null}
-            <Link className="site-text-link" href={`/${locale}/media/news/${item.slug}`}>
-              Read update
-              <ChevronRight aria-hidden="true" className="size-4" />
-            </Link>
-          </div>
-          {item.imageUrl ? (
-            <Link
-              aria-label={item.title}
-              className="site-news-image"
-              href={`/${locale}/media/news/${item.slug}`}
-            >
-              <Image
-                alt={item.imageAlt ?? item.title}
-                fill
-                sizes="(max-width: 760px) 100vw, 430px"
-                src={item.imageUrl}
-                unoptimized
-              />
-            </Link>
-          ) : null}
+        <div className="dispatch-heading">
+          <h2 id="news-updates-title">{title || copy.news}</h2>
+          {slides.length > 1 && <div className="dispatch-controls">
+            <button aria-label={copy.previous} onClick={()=>setIndex((active+slides.length-1)%slides.length)} type="button"><ChevronLeft/></button>
+            <span>{active+1} / {slides.length}</span>
+            <button aria-label={copy.next} onClick={()=>setIndex((active+1)%slides.length)} type="button"><ChevronRight/></button>
+          </div>}
         </div>
-        <div className="site-news-controls">
-          <button
-            aria-label="Previous update"
-            onClick={() => move(-1)}
-            type="button"
-          >
-            <ChevronLeft aria-hidden="true" />
-          </button>
-          <div className="site-news-dots" role="tablist" aria-label="News updates">
-            {items.map((update, index) => (
-              <button
-                aria-label={`Show update ${index + 1}: ${update.title}`}
-                aria-selected={active === index}
-                className={active === index ? "is-active" : ""}
-                key={update.slug}
-                onClick={() => setActive(index)}
-                role="tab"
-                type="button"
-              />
-            ))}
-          </div>
-          <button aria-label="Next update" onClick={() => move(1)} type="button">
-            <ChevronRight aria-hidden="true" />
-          </button>
+        <div aria-live="polite" aria-atomic="true">
+          <StoryCard key={item.slug} item={item} locale={locale} lead/>
         </div>
+        {!!cards.length && <NewsCards items={cards} locale={locale}/>}
+        <Link className="dispatch-all" href={`/${locale}/media/news`}>{copy.all}<ArrowRight aria-hidden size={19}/></Link>
       </div>
     </section>
   );

@@ -4,24 +4,10 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
-const photos = [
-  {
-    src: "/hero-community.jpg",
-    alt: "Maasai community members wearing traditional clothing on the savannah",
-  },
-  {
-    src: "/hero-savannah-safari.jpg",
-    alt: "Antelope crossing the savannah beside a safari vehicle",
-  },
-  {
-    src: "/hero-savannah-herd.jpg",
-    alt: "Zebras and wildebeest moving together across the savannah",
-  },
-  {
-    src: "/hero-cheetah.jpg",
-    alt: "A cheetah resting beneath a tree",
-  },
-] as const;
+// Decorative community photographs from the Tanzania newsletter.
+const photos = ["10-1", "10-2", "20-1", "16-1"].map(
+  id => ({ src: `/newsletters/july-october-2026/photo-${id}.webp` }),
+);
 
 export function HeroPhotoCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -92,7 +78,8 @@ export function HeroPhotoCarousel() {
                   className="hero-photo"
                   fill
                   loading={index === 0 ? "eager" : "lazy"}
-                  sizes="100vw"
+                  unoptimized
+                  fetchPriority={index === 0 ? "high" : "low"}
                   src={photo.src}
                 />
               </div>

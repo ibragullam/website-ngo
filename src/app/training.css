@@ -13,7 +13,7 @@
 #module-enterprise img{object-position:50% 28%}
 .lesson-picture span{position:absolute;top:18px;right:18px;font:750 .93rem/1 var(--jakarta),sans-serif;border:1px solid #ffffff7a;padding:11px 14px;border-radius:40px;color:white;background:#0b2745e8}
 .lesson-body{position:relative;display:flex;flex-direction:column;flex:1;padding:0 clamp(21px,3vw,36px) 12px;overflow-wrap:anywhere}
-.lesson-symbol{display:grid;place-items:center;width:60px;height:60px;background:#185485;color:white;border:5px solid var(--paper);border-radius:19px;box-shadow:0 4px 10px #12345412;margin-top:-30px}
+.lesson-symbol{display:grid;place-items:center;width:60px;height:60px;background:var(--brand-readable);color:white;border:5px solid var(--paper);border-radius:19px;box-shadow:0 4px 10px #12345412;margin-top:-30px}
 .lesson-body h3{color:var(--strong);font:780 clamp(1.32rem,2vw,1.72rem)/1.24 var(--jakarta),sans-serif;letter-spacing:-.03em;margin:18px 0 12px}
 .lesson-body p{line-height:1.72;font-size:1rem;color:var(--body-text);margin:0 0 20px;white-space:pre-line}
 .lesson details{margin-top:auto;border-top:1px solid var(--hairline)}
@@ -25,8 +25,8 @@
 .lesson summary:focus-visible,.training-cta:focus-visible{outline:3px solid var(--link);outline-offset:3px}
 .lesson:focus-within,.lesson:hover{border-color:var(--link);box-shadow:0 15px 32px #10294517}
 .lesson-grid:has(details[open]){align-items:start}
-.training .training-cta{display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:15px 26px;min-height:50px;margin-top:36px;background:#175583;color:white;border-radius:50px;font-weight:700}
-.training-cta:hover{background:#103f62}
+.training .training-cta{display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:15px 26px;min-height:50px;margin-top:36px;background:var(--brand-readable);color:white;border-radius:50px;font-weight:700}
+.training-cta:hover{background:var(--brand-indigo)}
 @media(max-width:740px){.lesson-grid{grid-template-columns:1fr}.lesson-picture{aspect-ratio:1.75}}
 @media(prefers-reduced-motion:no-preference){
 .lesson,.lesson summary svg,.training-cta svg{transition:transform .26s,box-shadow .26s,border-color .26s}

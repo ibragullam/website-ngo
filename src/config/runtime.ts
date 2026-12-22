@@ -66,3 +66,9 @@ export function requestAllowed(env: Settings, headers: Headers) {
     headers.get("x-forwarded-proto") === "https" &&
     (headers.get("x-forwarded-host") ?? site.host) === site.host;
 }
+
+// The public origin can differ from the Next.js listener behind a proxy.
+export function matchesSiteOrigin(headers: Headers, env: Settings) {
+  const origin = headers.get("origin");
+  return !!origin && origin === env.SITE_URL;
+}

@@ -1,7 +1,7 @@
 .ally-show,.ally-directory,.ally-invite{padding-block:clamp(3rem,6vw,6rem);color:var(--ink);overflow-wrap:anywhere;container-type:inline-size}
 .ally-show{text-align:center;background:var(--paper)}
 .ally-show[data-style=Tint]{background:var(--tint)}
-.ally-show[data-style=Navy],.ally-invite{background:#102947;color:white;--ink:white;--body-text:#d9e6ef;--link:#78ddff;--paper:#163556}
+.ally-show[data-style=Navy],.ally-invite{background:var(--brand-indigo);color:white;--ink:white;--body-text:var(--brand-light);--link:var(--brand-on-dark);--paper:#163556}
 .ally-show>.site-container{max-width:1320px;margin:auto}
 .ally-heading{margin:auto;max-width:760px}
 .ally-heading p,.ally-card span{font-size:.78rem;letter-spacing:.14em;font-weight:750;text-transform:uppercase;color:var(--link)}
@@ -35,11 +35,11 @@
 .ally-link:hover,.ally-card a:hover{background-size:100% 2px}
 .ally-tabs,.ally-invite>.site-container,.ally-tools{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 .ally-pause,.ally-tabs button,.ally-tools :is(a,button){border:1px solid #8a9eb877;border-radius:30px;padding:.65rem 1.15rem;cursor:pointer;min-height:44px;font-weight:600}
-.ally-tabs button[aria-pressed=true],.ally-tools button,.ally-tools a:hover{background:#075d83;color:white}
+.ally-tabs button[aria-pressed=true],.ally-tools button,.ally-tools a:hover{background:var(--brand-readable);color:white}
 .ally-invite>.site-container{justify-content:space-between;gap:2rem}
 .ally-invite h2{max-width:620px}
 .ally-invite a{display:flex;justify-content:start;color:white}
-.ally-invite a:first-child{background:#fff;color:#10375c;padding:14px 22px;border-radius:30px;justify-content:center;margin-bottom:10px}
+.ally-invite a:first-child{background:#fff;color:var(--brand-deep);padding:14px 22px;border-radius:30px;justify-content:center;margin-bottom:10px}
 .ally-invite a:hover{text-decoration:underline}
 .ally-admin{display:grid;gap:18px;min-width:0;padding:18px}
 .ally-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}

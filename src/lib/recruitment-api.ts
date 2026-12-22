@@ -1,18 +1,10 @@
-import {hosted} from "@/config/runtime";
+import { matchesSiteOrigin } from "@/config/runtime";
 import "server-only";
 
 import { getRecruitmentPrincipal } from "@/lib/recruitment-auth";
 
 export function isSameOriginMutation(request: Request) {
-  const origin = request.headers.get("origin");
-  if (!origin) return false;
-
-  try {
-    const expected=hosted(process.env)?process.env.SITE_URL:new URL(request.url).origin;
-    return origin===expected;
-  } catch {
-    return false;
-  }
+  return matchesSiteOrigin(request.headers, process.env);
 }
 
 export async function getRecruitmentApiPrincipal(permission: "read" | "manage") {

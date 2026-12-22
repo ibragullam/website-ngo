@@ -1,3 +1,4 @@
+param([switch]$BuildOnly)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 Set-Location -LiteralPath $root
@@ -9,6 +10,10 @@ $env:SITE_URL = $url
 $env:AUTH_URL = $url
 $env:NGO_DEMO = 'false'
 $env:NEXT_TELEMETRY_DISABLED = '1'
+if ($BuildOnly) {
+    & npm.cmd run build
+    exit $LASTEXITCODE
+}
 New-Item -ItemType Directory -Force -Path "$logs\empty" | Out-Null
 & $apache -t -f $conf
 if ($LASTEXITCODE) { throw 'Apache configuration check failed.' }
@@ -27,7 +32,7 @@ if (Test-NgoPort 8080) {
     throw 'Port 8080 is already in use.'
 }
 if (Test-NgoPort 3000) { throw 'Port 3000 is occupied. Stop the other Next.js preview before starting this server.' }
-if (!(Test-Path .next\BUILD_ID)) { throw 'Run npm.cmd run build first.' }
+if (!(Test-Path .next\BUILD_ID)) { throw 'Run npm.cmd run build:xampp first.' }
 $node = Start-Process -FilePath (Get-Command node.exe).Source -ArgumentList 'node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000' -WorkingDirectory $root -PassThru -WindowStyle Hidden -RedirectStandardOutput "$logs\next.log" -RedirectStandardError "$logs\next-error.log"
 try {
     for ($i=0; $i -lt 240; $i++) {

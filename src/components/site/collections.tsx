@@ -1,3 +1,4 @@
+import { MissionVision } from "@/components/site/mission";
 import {projects,projectFor} from "@/lib/project-directory";
 import Link from "next/link";
 import type {Locale} from "@/lib/locales";
@@ -56,7 +57,7 @@ export function Overview({path,locale}:{path:string;locale:Locale}){
   if(path==="who-we-are")return <article className="ed-panel">
     <nav className="inline-topics">{[m.about.storyLabel,m.home.missionLabel,m.about.valuesLabel].map((title,i)=><a key={title} href={"#topic-"+i}>{title}</a>)}</nav>
     <h2 id="topic-0">{m.about.storyTitle}</h2><p>{m.about.storyFirst}</p><p>{m.about.storySecond}</p>
-    <h2 id="topic-1">{m.home.missionTitle}</h2><p>{m.home.missionDescription}</p>
+    <div id="topic-1"><MissionVision locale={locale} /></div>
     <h2 id="topic-2">{m.about.valuesTitle}</h2>
     <div className="ed-steps">{m.about.values.map(v=><div key={v.title}><h3>{v.title}</h3><p>{v.description}</p></div>)}</div>
   </article>;

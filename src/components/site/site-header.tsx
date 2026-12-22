@@ -7,6 +7,8 @@ import {usePathname, useRouter} from "next/navigation";
 import {ThemeToggle} from "@/components/theme-toggle";
 import {useEffect, useRef, useState} from "react";
 import {activeLink,headerMenus,headerActions,urlFor} from "@/lib/navigation";
+import { WorkMenu } from "./work-menu";
+import styles from "./work-menu.module.css";
 import {SiteBrandLogo} from "./site-brand-logo";
 import {isLocale,localeOptions,type Locale} from "@/lib/locales";
 import type {SiteMessages} from "@/lib/i18n";
@@ -68,6 +70,9 @@ export function SiteHeader({groups=headerMenus,design,locale, messages, logoUrl,
       <nav id="public-navigation" aria-label={messages.header.mainNav} className={"site-nav-links"+(drawer?" is-open":"")}>
         {groups.map(({id,label,links})=>{
           const expanded=open===id;
+          // Preserve custom CMS navigation and order when the editor changes destinations.
+          const grouped=id==="work" && links.length===headerMenus[1].links.length &&
+            links.every((item,i)=>item.path===headerMenus[1].links[i].path);
           const active=links.some(x=>x.path===selected)||(id==="media"&&current==="media")||(id==="opportunities"&&current==="work-with-us");
           return <div key={id} className="nav-group" onBlur={e=>{
             if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))setOpen(v=>v===id?"":v);
@@ -77,14 +82,14 @@ export function SiteHeader({groups=headerMenus,design,locale, messages, logoUrl,
               onKeyDown={e=>{if(e.key==="ArrowDown"){e.preventDefault();setOpen(id);requestAnimationFrame(()=>root.current?.querySelector<HTMLAnchorElement>("#links-"+id+" a")?.focus())}}}>
               {label[locale]}<ChevronDown size={15} aria-hidden/>
             </button>
-            <div hidden={!expanded} id={"links-"+id} className="nav-list" onKeyDown={e=>{
+            <div hidden={!expanded} id={"links-"+id} className={grouped ? "nav-list "+styles.panel : "nav-list"} onKeyDown={e=>{
               if(!["ArrowDown","ArrowUp","Home","End"].includes(e.key))return;
               e.preventDefault();
               const nodes=Array.from(e.currentTarget.querySelectorAll("a"));
               const i=nodes.indexOf(e.target as HTMLAnchorElement);
               nodes[e.key==="Home"?0:e.key==="End"?nodes.length-1:(i+(e.key==="ArrowDown"?1:-1)+nodes.length)%nodes.length].focus();
             }}>
-              {links.map(item=><Link key={item.path} href={destination(locale,item.path)}
+              {grouped ? <WorkMenu links={links} locale={locale} current={current} selected={selected}/> : links.map(item=><Link key={item.path} href={destination(locale,item.path)}
                 className={selected===item.path?"chosen":""} aria-current={current===item.path?"page":undefined}>{item.label[locale]}</Link>)}
             </div>
           </div>;

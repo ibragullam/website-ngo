@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   BookOpen,
   Droplets,
@@ -9,6 +10,8 @@ import {
 } from "lucide-react";
 
 import type { SiteMessages } from "@/lib/i18n";
+
+const fieldPhotos = ["23-2", "24-1", "29-1", "21-2", "20-1", "12-2"];
 
 const programStyles: { icon: LucideIcon; color: string }[] = [
   { icon: HandHeart, color: "forest" },
@@ -31,6 +34,8 @@ export function ProgramCard({
 
   return (
     <article className={`program-card program-card-${style.color}`}>
+      <Image className="program-photo" alt="" width={640} height={360} unoptimized
+        src={`/newsletters/july-october-2026/photo-${fieldPhotos[index]}.webp`} />
       <div className="program-card-top">
         <span className="program-icon">
           <Icon aria-hidden="true" className="size-6" strokeWidth={1.7} />

@@ -1,5 +1,6 @@
 "use server";
 
+import { logFailure } from "@/lib/operational-log";
 import { AuthError } from "next-auth";
 import { z } from "zod";
 
@@ -31,7 +32,11 @@ export async function loginAction(
     });
   } catch (error) {
     if (error instanceof AuthError) {
-      return { error: "Unable to sign in with those credentials." };
+      if (error.type === "CredentialsSignin") {
+        return { error: "Check your username and password. If you have tried several times, wait 15 minutes before trying again." };
+      }
+      logFailure("staff.sign_in.unavailable", error);
+      return { error: "Sign-in is temporarily unavailable. Please try again shortly." };
     }
     throw error;
   }
