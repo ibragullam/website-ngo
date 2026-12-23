@@ -31,7 +31,7 @@ export async function GET(request: Request) {
       status: true,
       aiScore: true,
       submittedAt: true,
-      job: { select: { id: true, title: true } },
+      job: { select: { id: true, jobCode: true, title: true } },
     },
     orderBy: { submittedAt: "desc" },
     take: 500,

@@ -29,7 +29,7 @@ export async function PublicJobDetail({ slug, locale, copy }: {
     <Link className="vac-tool" href={`/${locale}/work-with-us/careers#opportunities`}><ArrowLeft />{copy.backToJobs}</Link>
     <div className="vac-columns">
       <article>
-        <p className="vac-kicker">{job.department}</p><h1>{job.title}</h1><p className="vac-summary">{job.summary}</p>
+        <p className="vac-kicker">{job.department} ? {job.jobCode}</p><h1>{job.title}</h1><p className="vac-summary">{job.summary}</p>
         {[[copy.jobDescriptionLabel,job.description],[copy.responsibilitiesLabel,job.responsibilities],
           [copy.requirementsLabel,job.requirements],[copy.applicationTitle,t.questions[0][1]], [t.values[3][0],t.inclusion]].map(([title,body]) =>
           <section key={title}><h2>{title}</h2><p>{body}</p></section>)}
@@ -39,7 +39,7 @@ export async function PublicJobDetail({ slug, locale, copy }: {
         <h2>{t.overview}</h2>
         <dl>{fields.map(([name,value]) => value && <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
         <div className="vac-sticky">
-          <Link className="vac-btn" href={applied ? "/dashboard?lang="+locale : path+"/apply"}>
+          <Link className="vac-btn" href={applied ? "/candidate/dashboard?lang="+locale : path+"/apply"}>
             {applied ? t.applied : items[0]?.draft ? t.resume : copy.applyCta}<ArrowUpRight />
           </Link>
         </div>

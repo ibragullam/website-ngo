@@ -27,10 +27,10 @@ export default async function CandidateRegistrationPage({
   const rawCallback = params.callbackUrl;
   const callbackUrl =
     typeof rawCallback === "string" &&
-    (rawCallback === "/dashboard" ||
+    (rawCallback === "/dashboard" || rawCallback==="/candidate/dashboard" ||
       /^\/(en|sw|fr)\/(?:work-with-us\/)?careers(?:\/[a-z0-9-]+(?:\/apply)?)?$/.test(rawCallback))
       ? rawCallback
-      : "/dashboard";
+      : "/candidate/dashboard";
 
   if (session?.user?.role === "candidate") redirect(callbackUrl);
 

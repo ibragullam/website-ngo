@@ -46,7 +46,7 @@ export default async function RecruitmentJobsPage() {
                 {jobs.map((job) => (
                   <tr key={job.id}>
                     <td>
-                      <strong>{job.title}</strong>
+                      <strong>{job.title}</strong><br/><small>{job.jobCode}</small>
                       <small>{job.department} · {job.employmentType.replaceAll("_", " ")}</small>
                     </td>
                     <td>{job.location}</td>

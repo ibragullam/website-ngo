@@ -80,6 +80,7 @@ export function PublicApplicationForm({
   jobTitle,
   draft,
   candidate,
+  library=[],
   locale,
   copy,
 }: {
@@ -87,6 +88,7 @@ export function PublicApplicationForm({
   jobTitle: string;
   candidate: { fullName: string; email: string; phone: string | null };
   draft?: Draft;
+  library?: {id:string;name:string;kind:string}[];
   locale: Locale;
   copy: SiteMessages["careers"];
 }) {
@@ -101,6 +103,7 @@ export function PublicApplicationForm({
     experience:draft?.answers.experience ?? "",expectedSalary:draft?.answers.salaryRange ?? "",
   });
   const [letter,setLetter] = useState(draft?.coverLetter ?? "");
+  const [extra,setExtra]=useState<string[]>([]);
   const [resume,setResume] = useState<File|null>(null);
   const [certificate,setCertificate] = useState<File|null>(null);
   const [busy,setBusy] = useState(false);
@@ -229,6 +232,7 @@ export function PublicApplicationForm({
     }
     if (!resume) return;
     const body = new FormData(form);
+    for(const id of extra)body.append("document",id);
     body.set("jobId",jobId);body.set("profile",JSON.stringify(profile));body.set("coverLetter",letter);
     body.set("resume",resume); if(certificate)body.set("certificate",certificate);
     setBusy(true);setError("");
@@ -240,7 +244,7 @@ export function PublicApplicationForm({
         return;
       }
       const {id}=await response.json();
-      router.push("/dashboard?lang="+locale+"&submitted="+encodeURIComponent(id));
+      router.push("/candidate/dashboard?lang="+locale+"&submitted="+encodeURIComponent(id));
     }catch{setError(errors.failed);}
     finally{setBusy(false);}
   }
@@ -259,6 +263,16 @@ export function PublicApplicationForm({
       <section><h3>{t.steps[0]}</h3>
         <div className={styles.grid}>{work.map(field)}</div>
         <div ref={attachment}>
+          {library.length>0 && <details><summary>Use saved documents</summary>
+            {library.map(doc=><p key={doc.id}>{doc.name} ? {doc.kind}{" "}
+              {doc.kind==="CV"||doc.kind==="Certification"? <button type="button" className="vac-tool" onClick={async()=>{
+                try{
+                  const response=await fetch("/api/candidate/files/"+doc.id);
+                  if(!response.ok)throw Error();
+                  await selectFile(new File([await response.blob()],doc.name),doc.kind==="CV"?"resume":"certificate");
+                }catch{setError(errors.failed);}
+              }}>Attach</button> : <label><input type="checkbox" checked={extra.includes(doc.id)} onChange={e=>setExtra(e.target.checked?[...extra,doc.id]:extra.filter(id=>id!==doc.id))}/> Include</label>}
+            </p>)}</details>}
           {upload("resume","* "+resumeLabel)}
           {upload("certificate",certificateLabel+" ("+optionalText+")")}
           <p>{sizeError}</p>
@@ -277,6 +291,7 @@ export function PublicApplicationForm({
     </> : <>
       <dl className={"vac-review "+styles.review}>
         {keys.filter(k=>profile[k]).map(k=><div key={k}><dt>{labels[k][language]}</dt><dd>{k==="employed"?options[profile[k] as keyof typeof options]:profile[k]==="Present"?present:profile[k]}</dd></div>)}
+        {library.filter(d=>extra.includes(d.id)).map(d=><div key={d.id}><dt>{d.kind}</dt><dd>{d.name}</dd></div>)}
         <div><dt>{resumeLabel}</dt><dd>{resume?.name}</dd></div>
         {certificate && <div><dt>{certificateLabel}</dt><dd>{certificate.name}</dd></div>}
         <div><dt>{coverLabel}</dt><dd>{letter}</dd></div>

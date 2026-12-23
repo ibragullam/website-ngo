@@ -209,3 +209,11 @@ export async function sendVacancyEmail(email: string, locale: "en" | "sw" | "fr"
       "\n\n" + manage + " — " + getSiteUrl("/dashboard?lang=" + locale);
   await createTransporter().sendMail({ from: fromAddress(), to: z.email().parse(email), subject, text });
 }
+
+export async function sendPortalMail(to: string,subject: string,text: string) {
+  const result = await createTransporter().sendMail({
+    from:fromAddress(),to:z.email().parse(to),subject:headerText(subject),text,
+    replyTo:process.env.RECRUITMENT_REPLY_TO ? z.email().parse(process.env.RECRUITMENT_REPLY_TO) : undefined,
+  });
+  if(result.rejected?.length) throw Error("SMTP rejection");
+}

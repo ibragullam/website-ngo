@@ -39,7 +39,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
     },
     select: {
       id: true,
-      title: true,
+      jobCode: true, title: true,
       slug: true,
       department: true,
       location: true,
@@ -121,7 +121,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
             ? { publishedAt: new Date() }
             : {}),
         },
-        select: { id: true, title: true, slug: true, status: true },
+        select: { id: true, jobCode: true, title: true, slug: true, status: true },
       });
       await transaction.auditLog.create({
         data: {

@@ -78,7 +78,7 @@ export async function proxy(req:NextRequest){
   }
   const response=await check(req);
   response.headers.set("X-Request-ID",correlation);
-  if(/^\/admin(?:\/|$)/.test(req.nextUrl.pathname)) response.headers.set("Cache-Control","private, no-store");
+  if(/^\/(?:admin|dashboard|candidate)(?:\/|$)/.test(req.nextUrl.pathname)) response.headers.set("Cache-Control","private, no-store");
   if(hosted(process.env)) response.headers.set("Strict-Transport-Security","max-age=31536000");
   if(process.env.APP_ENV==="staging") response.headers.set("X-Robots-Tag","noindex, nofollow");
   if(localPreview(req.headers.get("host"))){

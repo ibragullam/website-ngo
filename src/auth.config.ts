@@ -13,6 +13,7 @@ export const authConfig = {
     jwt({ token, user }) {
       if (user) {
         token.sub = user.id;
+        token.sessionVersion = user.sessionVersion;
         token.role = user.role ?? "admin";
       }
       return token;
@@ -20,6 +21,7 @@ export const authConfig = {
     session({ session, token }) {
       if (session.user && token.sub) {
         session.user.id = token.sub;
+        session.user.sessionVersion = typeof token.sessionVersion==="number"?token.sessionVersion:0;
       }
       session.user.role =
         token.role === "candidate" || token.role === "admin" ? token.role : "unknown";

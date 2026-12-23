@@ -37,6 +37,8 @@ export async function allowRecruitmentAttempt(
     | "contact-source"
     | "contact-email"
     | "job-alert"
+    | "portal-upload"
+    | "portal-recovery"
     | "candidate-login"
     | "candidate-register"
     | "application"

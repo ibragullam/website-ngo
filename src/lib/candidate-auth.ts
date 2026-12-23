@@ -12,7 +12,7 @@ export async function getCandidatePrincipal() {
   if (!session?.user?.id || session.user.role !== "candidate") return null;
 
   return prisma.candidate.findUnique({
-    where: { id: session.user.id },
+    where: { id: session.user.id,sessionVersion:session.user.sessionVersion??0 },
     select: { id: true, fullName: true, email: true, phone: true },
   });
 }

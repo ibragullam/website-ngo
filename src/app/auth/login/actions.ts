@@ -13,11 +13,11 @@ const loginSchema = z.object({
 });
 
 function safeCallbackUrl(value: FormDataEntryValue | null) {
-  if (typeof value !== "string") return "/dashboard";
-  return value === "/dashboard" ||
+  if (typeof value !== "string") return "/candidate/dashboard";
+  return value === "/dashboard" || /^\/candidate\/(dashboard|applications|interviews|profile|settings|documents|saved-jobs|inbox)(\/[0-9a-f-]{36})?$/.test(value) ||
     /^\/(en|sw|fr)\/(?:work-with-us\/)?careers(?:\/[a-z0-9-]+(?:\/apply)?)?$/.test(value)
     ? value
-    : "/dashboard";
+    : "/candidate/dashboard";
 }
 
 export async function candidateLoginAction(

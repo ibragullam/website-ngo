@@ -52,7 +52,7 @@ export async function GET(request: Request) {
         ? {
             AND: {
               OR: [
-                { title: { contains: query, mode: "insensitive" as const } },
+                { jobCode: { contains: query, mode: "insensitive" as const } }, { title: { contains: query, mode: "insensitive" as const } },
                 { department: { contains: query, mode: "insensitive" as const } },
                 { location: { contains: query, mode: "insensitive" as const } },
               ],
@@ -62,7 +62,7 @@ export async function GET(request: Request) {
     },
     select: {
       id: true,
-      title: true,
+      jobCode: true, title: true,
       slug: true,
       department: true,
       location: true,
@@ -131,7 +131,7 @@ export async function POST(request: Request) {
           closingAt,
           publishedAt: parsed.data.status === "PUBLISHED" ? new Date() : null,
         },
-        select: { id: true, title: true, slug: true, status: true },
+        select: { id: true, jobCode: true, title: true, slug: true, status: true },
       });
       await transaction.auditLog.create({
         data: {

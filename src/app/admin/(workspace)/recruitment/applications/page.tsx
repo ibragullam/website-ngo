@@ -102,7 +102,7 @@ export default async function RecruitmentApplicationsPage({
             <span className="sr-only">Filter by job</span>
             <select defaultValue={jobId ?? ""} name="jobId">
               <option value="">All jobs</option>
-              {jobs.map((job) => <option key={job.id} value={job.id}>{job.title}</option>)}
+              {jobs.map((job) => <option key={job.id} value={job.id}>{job.title} ? {job.jobCode}</option>)}
             </select>
           </label>
           <button className="recruitment-button recruitment-button-secondary" type="submit">
@@ -129,7 +129,7 @@ export default async function RecruitmentApplicationsPage({
                         <small>{application.email}</small>
                       </Link>
                     </td>
-                    <td>{application.job.title}</td>
+                    <td>{application.job.title} ? {application.job.jobCode}</td>
                     <td>{application.aiScore === null ? "—" : `${application.aiScore}/100`}</td>
                     <td><ApplicationStatusBadge status={application.status} /></td>
                     <td data-sort={application.submittedAt.toISOString()}>{formatDate(application.submittedAt)}</td>

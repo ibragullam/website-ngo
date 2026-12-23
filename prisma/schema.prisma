@@ -472,7 +472,13 @@ model VolunteerAssignment {
   @@index([projectId, assignedAt])
 }
 
+model RecruitmentJobCounter {
+  year Int @id
+  lastNumber Int
+}
+
 model RecruitmentJob {
+  jobCode          String                    @unique @default(dbgenerated())
   careerItems CandidateJobItem[]
   id               String                    @id @default(uuid()) @db.Uuid
   organizationId   String                    @db.Uuid
@@ -505,6 +511,12 @@ model RecruitmentJob {
 }
 
 model Candidate {
+  profile Json @default("{}")
+  documents CandidateFile[]
+  notifyEmail Boolean @default(true)
+  resetHash String? @unique
+  resetExpires DateTime?
+  sessionVersion Int @default(0)
   careerItems CandidateJobItem[]
   alerts CandidateJobAlert[]
   id           String                   @id @default(uuid()) @db.Uuid
@@ -520,6 +532,10 @@ model Candidate {
 }
 
 model RecruitmentApplication {
+  publicStage String @default("Received")
+  correspondence CandidateMessage[]
+  interview CandidateInterview?
+  attachments CandidateFile[]
   id               String                        @id @default(uuid()) @db.Uuid
   organizationId   String                        @db.Uuid
   jobId            String                        @db.Uuid
@@ -556,6 +572,75 @@ model RecruitmentApplication {
   @@index([jobId, status, submittedAt])
   @@index([candidateId, submittedAt])
   @@index([email, submittedAt])
+}
+
+model CandidateFile {
+  id String @id @default(uuid()) @db.Uuid
+  candidateId String @db.Uuid
+  candidate Candidate @relation(fields:[candidateId],references:[id],onDelete:Cascade)
+  kind String
+  name String
+  objectKey String @unique
+  createdAt DateTime @default(now())
+  applications RecruitmentApplication[]
+  @@index([candidateId,createdAt])
+}
+
+model CandidateInterview {
+  applicationId String @id @db.Uuid
+  application RecruitmentApplication @relation(fields:[applicationId],references:[id],onDelete:Cascade)
+  startsAt DateTime
+  duration Int
+  format String
+  venue String
+  instructions String
+  response String @default("Pending")
+  revision Int @default(1)
+  allowReschedule Boolean @default(false)
+  updatedAt DateTime @updatedAt
+}
+
+model PortalTemplate {
+  organizationId String @db.Uuid
+  kind String
+  subject String
+  body String
+  email Boolean @default(true)
+  updatedAt DateTime @updatedAt
+  @@id([organizationId,kind])
+}
+
+model CandidateMessage {
+  id String @id @default(uuid()) @db.Uuid
+  applicationId String @db.Uuid
+  application RecruitmentApplication @relation(fields:[applicationId],references:[id],onDelete:Cascade)
+  eventKey String
+  category String
+  subject String
+  body String
+  actorId String? @db.Uuid
+  attachmentKey String?
+  visibleAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  readAt DateTime?
+  archived Boolean @default(false)
+  cancelled Boolean @default(false)
+  delivery String @default("Disabled")
+  attempts Int @default(0)
+  nextAttempt DateTime @default(now())
+  deliveryHistory DeliveryAttempt[]
+  @@unique([applicationId,eventKey])
+  @@index([applicationId,visibleAt])
+  @@index([delivery,nextAttempt])
+}
+
+model DeliveryAttempt {
+  id String @id @default(uuid()) @db.Uuid
+  messageId String @db.Uuid
+  message CandidateMessage @relation(fields:[messageId],references:[id],onDelete:Cascade)
+  outcome String
+  createdAt DateTime @default(now())
+  @@index([messageId,createdAt])
 }
 
 model RecruitmentApplicationEvent {

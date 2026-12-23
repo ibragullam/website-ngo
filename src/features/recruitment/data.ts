@@ -42,7 +42,7 @@ export async function getPublishedJobs(params: JobParams, candidateId?: string) 
   const where = {
     ...base,
     AND: [
-      ...(query ? [{ OR: [{ title: contains(query) }, { department: contains(query) }, { location: contains(query) }] }] : []),
+      ...(query ? [{ OR: [{ jobCode: contains(query) }, { title: contains(query) }, { department: contains(query) }, { location: contains(query) }] }] : []),
       ...(read("country") ? [{ location: contains(read("country")) }] : []),
       ...(until && Number.isFinite(until.getTime()) ? [{ closingAt: { lte: until } }] : []),
     ],
@@ -60,7 +60,7 @@ export async function getPublishedJobs(params: JobParams, candidateId?: string) 
   const jobs = await prisma.recruitmentJob.findMany({
     where, take: 8, skip: (page - 1) * 8,
     select: {
-      id: true, title: true, slug: true, department: true, location: true,
+      id: true, jobCode: true, title: true, slug: true, department: true, location: true,
       salaryRange: true, employmentType: true, workplaceType: true, summary: true,
       closingAt: true, publishedAt: true,
     },
@@ -94,7 +94,7 @@ export async function getPublishedJob(slug: string) {
     },
     select: {
       id: true,
-      title: true,
+      jobCode: true, title: true,
       slug: true,
       department: true,
       location: true,
@@ -156,7 +156,7 @@ export async function getRecruitmentDashboard(organizationId: string) {
           status: true,
           aiScore: true,
           submittedAt: true,
-          job: { select: { title: true } },
+          job: { select: { jobCode: true, title: true } },
         },
         orderBy: { submittedAt: "desc" },
         take: 8,
@@ -188,7 +188,7 @@ export async function getRecruitmentJobs(organizationId: string) {
     where: { organizationId, deletedAt: null },
     select: {
       id: true,
-      title: true,
+      jobCode: true, title: true,
       slug: true,
       department: true,
       location: true,
@@ -217,7 +217,7 @@ export function applicationFilter(
               { email: { contains: query, mode: "insensitive" as const } },
               {
                 job: {
-                  title: { contains: query, mode: "insensitive" as const },
+                  OR: [{ title: { contains: query, mode: "insensitive" as const } }, { jobCode: { contains: query, mode: "insensitive" as const } }],
                 },
               },
             ],
@@ -241,7 +241,7 @@ export async function getRecruitmentApplications(
       status: true,
       aiScore: true,
       submittedAt: true,
-      job: { select: { title: true } },
+      job: { select: { jobCode: true, title: true } },
     },
     orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
   });
@@ -259,6 +259,7 @@ export async function getRecruitmentApplication(
       email: true,
       phone: true,
       coverLetter: true,
+      attachments:{select:{id:true,name:true}},
       answers: true,
       status: true,
       aiScore: true,
@@ -271,7 +272,7 @@ export async function getRecruitmentApplication(
       resumeFileName: true,
       resumeSizeBytes: true,
       submittedAt: true,
-      job: { select: { title: true } },
+      job: { select: { jobCode: true, title: true } },
       events: {
         select: {
           id: true,

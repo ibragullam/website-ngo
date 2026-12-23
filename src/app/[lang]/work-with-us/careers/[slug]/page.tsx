@@ -41,7 +41,8 @@ export default async function CareerJobPage({
   return (
     <SiteLayout locale={locale} messages={messages} path={"work-with-us/careers/"+slug} title={job.title}>
       {job.publishedAt && job.location && job.workplaceType!=="REMOTE" && <JsonLd value={{
-        "@type":"JobPosting",title:job.title,description:[job.description,job.responsibilities,job.requirements].join("\n"),
+        "@type":"JobPosting",identifier:{"@type":"PropertyValue",value:job.jobCode},
+        title:job.title,description:[job.description,job.responsibilities,job.requirements].join("\n"),
         datePosted:job.publishedAt.toISOString(),validThrough:job.closingAt?.toISOString().slice(0,10),
         hiringOrganization:{"@type":"NGO",name:ORGANIZATION_NAME},jobLocation:{"@type":"Place",address:job.location}
       }}/ >}

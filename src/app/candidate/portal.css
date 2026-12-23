@@ -1,0 +1,445 @@
+.cp {
+  --bg: #f4f7fa;
+  --card: #fff;
+  --ink: #17232e;
+  --sub: #506375;
+  --line: #dce5eb;
+  --link: #005f89;
+  --wash: #def3ff;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  font:
+    400 15px/1.55 var(--inter),
+    sans-serif;
+  transition: grid-template-columns 0.2s;
+  overflow-wrap: anywhere;
+}
+.dark .cp {
+  --bg: #0b141e;
+  --card: #142331;
+  --ink: #f2f7fc;
+  --sub: #afc4d4;
+  --line: #334a5e;
+  --link: #87d5fd;
+  --wash: #183f58;
+}
+.cp :is(aside, header, .cp-panel, .cp-stats > a) {
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.cp a {
+  color: var(--link);
+  font-weight: 600;
+}
+.cp a:hover {
+  text-decoration: underline;
+}
+.cp button,
+.cp summary {
+  cursor: pointer;
+}
+.cp aside {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  padding: 25px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  overflow: auto;
+  z-index: 5;
+}
+.cp-logo {
+  width: 159px;
+  max-width: 100%;
+  background: white;
+  border-radius: 7px;
+  padding: 4px;
+}
+.cp aside nav {
+  display: grid;
+  gap: 5px;
+}
+.cp aside :is(nav a, form button) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  color: var(--sub);
+  font-weight: 550;
+  transition: background 0.16s;
+}
+.cp aside form {
+  margin-top: auto;
+}
+.cp aside :is(a:hover, a[aria-current], button:hover) {
+  background: var(--wash);
+  color: var(--link);
+  text-decoration: none;
+}
+.cp aside b,
+.cp-avatar {
+  border-radius: 30px;
+  background: var(--wash);
+  padding: 2px 9px;
+  color: var(--link);
+  margin-left: auto;
+}
+.cp aside b {
+  background: #00618a;
+  color: white;
+  font-size: 12px;
+  animation: cp-in 0.2s;
+}
+.cp .cp-avatar {
+  margin: 0;
+  padding: 9px 12px;
+}
+.cp header,
+.cp-row,
+.cp-item,
+.cp-actions,
+.cp-filter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.cp header {
+  padding: 14px clamp(14px, 4vw, 64px);
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+.cp header strong {
+  margin-right: auto;
+}
+.cp-body {
+  max-width: 1440px;
+  margin: auto;
+  padding: clamp(16px, 3.5vw, 58px);
+}
+.cp :is(h1, h2) {
+  font-family: var(--jakarta), sans-serif;
+  letter-spacing: -0.035em;
+  font-weight: 750;
+  line-height: 1.25;
+}
+.cp h1 {
+  font-size: clamp(26px, 3vw, 40px);
+}
+.cp h2 {
+  font-size: 20px;
+}
+.cp :is(main, aside, article, section, form, div, a, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+.cp :is(.cp-primary, .cp-body button, .cp-recover button),
+.cp-recover button {
+  background: #50b4e9;
+  color: #102735;
+  font-weight: 700;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  justify-content: center;
+  transition: background 0.18s;
+}
+.cp .cp-body :is(button, .cp-primary):hover {
+  background: #8bd7ff;
+  text-decoration: none;
+}
+.cp-stats,
+.cp-fields,
+.cp-columns {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.cp-stats {
+  margin-top: 28px;
+}
+.cp-stats > a,
+.cp-panel {
+  box-shadow: 0 4px 12px #192f4a05;
+  border-radius: 16px;
+  padding: clamp(16px, 1.65vw, 26px);
+  animation: cp-in 0.2s ease-out;
+}
+.cp-stats > a {
+  border-top: 3px solid #50b4e9;
+}
+.cp-stats strong {
+  font:
+    750 32px/1.4 var(--jakarta),
+    sans-serif;
+  color: var(--ink);
+  display: block;
+  margin-top: 10px;
+}
+.cp small {
+  display: block;
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 450;
+}
+.cp-panel {
+  margin-block: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+.cp-panel > button {
+  align-self: flex-start;
+}
+.cp-columns {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+}
+.cp-inbox {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+}
+.cp-item {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.cp .cp-item.unread {
+  border-left: 3px solid #50b4e9;
+  padding-left: 10px;
+}
+.cp-pill {
+  display: inline-block;
+  font-size: 12px;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-weight: 650;
+}
+.cp .blue {
+  background: #dff1ff;
+  color: #005378;
+}
+.cp .gray {
+  background: #e8edf2;
+  color: #425363;
+}
+.cp .green,
+.cp-toast {
+  background: #d9f8e7;
+  color: #125836;
+}
+.cp .amber {
+  background: #fff0c9;
+  color: #704006;
+}
+.cp-toast,
+.cp [role="alert"] {
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+.cp-toast a {
+  color: inherit;
+  text-decoration: underline;
+}
+.cp [role="alert"] {
+  background: #ffebec;
+  color: #a11620;
+}
+.cp :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  padding: 11px;
+  border-radius: 9px;
+  width: 100%;
+  font: inherit;
+}
+.cp input[type="checkbox"],
+.cp progress {
+  accent-color: #0076a6;
+}
+.cp progress {
+  width: 100%;
+}
+.cp label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+}
+.cp label :is(input, select, textarea) {
+  margin-top: 6px;
+  font-weight: 400;
+}
+.cp .cp-filter > * {
+  flex: 1 1 145px;
+}
+.cp .cp-filter button {
+  flex: 0 1 auto;
+}
+.cp-actions,
+.cp-filter {
+  justify-content: flex-start;
+  margin-top: 14px;
+}
+.cp-letter {
+  white-space: pre-wrap;
+}
+.cp-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cp-timeline {
+  border-left: 2px solid #50b4e9;
+  padding-left: 18px;
+}
+.cp-timeline li {
+  position: relative;
+  padding: 10px 0;
+  animation: cp-in 0.2s;
+}
+.cp-timeline li::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 16px;
+  background: #50b4e9;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.cp :is(a, li) svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+.cp :focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+.cp .cp-mobile,
+.cp-shade {
+  display: none;
+}
+.cp-recover,
+.cp-loading {
+  display: block;
+  padding: 6vh 16px;
+}
+.cp-recover > .cp-panel,
+.cp-loading div {
+  max-width: 620px;
+  margin: 20px auto;
+}
+.cp-loading div {
+  height: 100px;
+  background: var(--wash);
+  border-radius: 15px;
+  animation: cp-in 0.25s;
+}
+@keyframes cp-in {
+  from {
+    opacity: 0.3;
+    transform: translateY(4px);
+  }
+}
+@media (min-width: 901px) {
+  .cp.mini {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+  .cp.mini aside :is(span, .cp-logo) {
+    display: none;
+  }
+  .cp.mini aside :is(nav a, form button, .cp-row) {
+    justify-content: center;
+    position: relative;
+  }
+  .cp.mini aside b {
+    position: absolute;
+    right: -4px;
+    top: -4px;
+    padding: 1px 5px;
+  }
+}
+@media (max-width: 1150px) {
+  .cp-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .cp {
+    display: block;
+  }
+  .cp aside {
+    display: none;
+  }
+  .cp.drawer aside {
+    display: flex;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(290px, 90vw);
+    animation: cp-in 0.18s;
+  }
+  .cp .cp-mobile,
+  .cp.drawer .cp-shade {
+    display: block;
+  }
+  .cp.drawer .cp-shade {
+    position: fixed;
+    inset: 0;
+    background: #00111e88;
+    z-index: 4;
+  }
+  .cp-fold {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .cp-columns,
+  .cp-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .cp-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .cp-stats > a:last-child {
+    grid-column: 1/-1;
+  }
+  .cp-inbox.opened section,
+  .cp-inbox:not(.opened) article {
+    display: none;
+  }
+  .cp-panel {
+    margin-block: 14px;
+  }
+  .cp header {
+    gap: 9px;
+  }
+  .cp .cp-filter > * {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp,
+  .cp * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.cp progress {appearance:none;height:10px;border:0;border-radius:1rem;background:var(--line);overflow:hidden}
+.cp progress::-webkit-progress-bar{background:var(--line)}
+.cp progress::-webkit-progress-value{background:#50b4e9;border-radius:1rem}
+.cp progress::-moz-progress-bar{background:#50b4e9;border-radius:1rem}
+.cp aside nav b {animation:none}
+.cp .cp-letter {line-height:1.8}
+.cp .cp-panel {overflow-wrap:anywhere}
+.cp .cp-panel details {padding-block:12px}

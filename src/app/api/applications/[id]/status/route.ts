@@ -1,4 +1,4 @@
-import { logFailure } from "@/lib/operational-log";
+import { publishDecision } from "@/features/portal/service";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -7,18 +7,12 @@ import {
   applicationStatusSchema,
   applicationStatusValues,
 } from "@/features/recruitment/validation";
-import { sendCandidateStatusEmail } from "@/lib/mailer";
+
 import { getRecruitmentApiPrincipal, isSameOriginMutation } from "@/lib/recruitment-api";
 import { prisma } from "@/lib/prisma";
 
 type RouteContext = { params: Promise<{ id: string }> };
-const emailStatuses = new Set([
-  "SHORTLISTED",
-  "INTERVIEW_APPROVED",
-  "INTERVIEW_REJECTED",
-  "HIRED",
-  "REJECTED",
-]);
+
 
 export async function PATCH(request: Request, { params }: RouteContext) {
   if (!isSameOriginMutation(request)) {
@@ -102,33 +96,13 @@ export async function PATCH(request: Request, { params }: RouteContext) {
         },
       });
     }
+    if(statusChanged) await publishDecision(transaction,application.id,parsed.data.status,principal.userId);
     return true;
-  });
+  }).catch(()=>false);
   if (!saved) return NextResponse.json({ error: "Application changed. Refresh and retry." }, { status: 409 });
-
-  let emailStatus: "not-needed" | "sent" | "failed" = "not-needed";
-  if (statusChanged && emailStatuses.has(parsed.data.status)) {
-    try {
-      await sendCandidateStatusEmail({
-        candidateEmail: application.email,
-        candidateName: application.candidateName,
-        jobTitle: application.job.title,
-        status: parsed.data.status as
-          | "SHORTLISTED"
-          | "INTERVIEW_APPROVED"
-          | "INTERVIEW_REJECTED"
-          | "HIRED"
-          | "REJECTED",
-      });
-      emailStatus = "sent";
-    } catch (error) {
-      emailStatus = "failed";
-      logFailure("Could not send candidate status email.", error);
-    }
-  }
 
   revalidatePath("/admin/recruitment");
   revalidatePath("/admin/recruitment/applications");
   revalidatePath(`/admin/recruitment/applications/${application.id}`);
-  return NextResponse.json({ id: application.id, status: parsed.data.status, emailStatus });
+  return NextResponse.json({ id: application.id, status: parsed.data.status });
 }

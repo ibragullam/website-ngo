@@ -7,18 +7,11 @@ import { Prisma } from "@/generated/prisma/client";
 import { screenApplication } from "@/lib/ai-screener";
 import {
   emailNotificationsEnabled,
-  sendCandidateStatusEmail,
   sendHRApprovalEmail,
 } from "@/lib/mailer";
 import { prisma } from "@/lib/prisma";
 
-const applicantStatusEmails = new Set([
-  "SHORTLISTED",
-  "INTERVIEW_APPROVED",
-  "INTERVIEW_REJECTED",
-  "HIRED",
-  "REJECTED",
-]);
+
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -35,7 +28,7 @@ async function moveToManualReview(applicationId: string, disabled=false) {
     const changed = await transaction.recruitmentApplication.updateMany({
       where: { id: applicationId, status: "SCREENING" },
       data: {
-        status: "IN_REVIEW",
+        status: "IN_REVIEW", publicStage:"Under review",
         aiSummary: "Automated screening did not complete. Manual review is required.",
       },
     });
@@ -111,6 +104,7 @@ export async function screenRecruitmentApplication(applicationId: string) {
       where: { id: applicationId, status: "SCREENING" },
       data: {
         status,
+        publicStage:"Under review",
         aiScore: result.score,
         aiSummary: result.summary,
         aiStrengths: result.strengths,
@@ -145,19 +139,6 @@ export async function screenRecruitmentApplication(applicationId: string) {
     return true;
   });
   if (!committed) return;
-
-  if (notificationsEnabled && status === "SHORTLISTED" && applicantStatusEmails.has(status)) {
-    try {
-      await sendCandidateStatusEmail({
-        candidateEmail: application.candidate.email,
-        candidateName: application.candidate.fullName,
-        jobTitle: application.job.title,
-        status,
-      });
-    } catch (error) {
-      logFailure("Could not send candidate screening status email.", error);
-    }
-  }
 
   if (token) {
     try {
@@ -254,17 +235,6 @@ export async function updateApplicationFromHrToken(
   });
 
   if (!updated) return { result: "invalid" as const };
-  try {
-    await sendCandidateStatusEmail({
-      candidateEmail: application.email,
-      candidateName: application.candidateName,
-      jobTitle: application.job.title,
-      status,
-    });
-  } catch (error) {
-    logFailure("Could not send HR decision status email.", error);
-    return { result: "updated-email-failed" as const };
-  }
   return { result: "updated" as const };
 }
 

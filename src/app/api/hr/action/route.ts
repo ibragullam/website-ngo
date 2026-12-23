@@ -78,16 +78,9 @@ export async function POST(request: Request) {
       color: "#b45309",
     });
   }
-  if (outcome.result === "updated-email-failed") {
-    return confirmationPage({
-      title: "Decision saved",
-      message: "Your decision was saved, but the candidate notification could not be sent. Please notify them directly.",
-      color: "#b45309",
-    });
-  }
   return confirmationPage({
     title: parsed.data.action === "approve" ? "Interview approved" : "Interview declined",
-    message: "Your decision has been recorded and the candidate has been notified.",
+    message: "Your internal decision was recorded. An authorized HR officer must approve candidate communication in the portal.",
     color: parsed.data.action === "approve" ? "#047857" : "#b91c1c",
   });
 }

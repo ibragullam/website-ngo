@@ -59,6 +59,7 @@ export function ApplicationReviewForm({
           rows={4}
         />
       </label>
+      <p>Saving a new shortlist, selection, rejection or withdrawal publishes a notice to the applicant. Schedule interviews in Communications.</p>
       {state.error ? (
         <p aria-live="polite" className="recruitment-form-error" role="alert">
           {state.error}

@@ -1252,3 +1252,12 @@
 .access .staff-signin input {font-size:16px;min-height:48px}
 .access .staff-signin details {font-size:.9rem;line-height:1.6;color:var(--body-text)}
 .access .staff-signin summary {color:var(--link);font-weight:650;padding:8px 0}
+
+.portal-admin :is(form,section){display:grid;gap:16px;min-width:0;overflow-wrap:anywhere}
+.portal-admin nav,.portal-admin form>div{display:flex;gap:12px;flex-wrap:wrap}
+.portal-admin nav a,.portal-admin section a{text-decoration:underline;text-underline-offset:4px}
+.portal-admin label{display:block;min-width:0}
+.portal-admin select[multiple]{height:145px}
+.portal-admin :is(select,textarea,input:not([type=checkbox])){display:block;width:100%;min-width:0;margin-top:6px}
+.portal-admin summary{cursor:pointer;padding-block:12px;border-bottom:1px solid var(--hairline)}
+.portal-admin button{justify-self:start}

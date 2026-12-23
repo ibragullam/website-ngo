@@ -31,13 +31,14 @@ export async function GET(
       id: parsedId.data,
       organizationId: principal.organizationId,
     },
-    select: { resumeObjectKey: true, answers:true },
+    select: { resumeObjectKey: true, answers:true,attachments:{select:{id:true,objectKey:true}} },
   });
   if (!application) return new Response(null, { status: 404 });
 
   const certificate = new URL(request.url).searchParams.get("file") === "certificate";
   const answers = application.answers;
-  const key = certificate
+  const extra=new URL(request.url).searchParams.get("extra");
+  const key = extra ? application.attachments.find(d=>d.id===extra)?.objectKey : certificate
     ? answers && typeof answers === "object" && !Array.isArray(answers) && answers.certificateKey
     : application.resumeObjectKey;
   if (typeof key !== "string") return new Response(null, {status:404});

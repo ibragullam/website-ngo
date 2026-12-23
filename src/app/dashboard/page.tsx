@@ -40,16 +40,16 @@ export default async function CandidateDashboardPage({ searchParams }: {
   const candidateId = candidate.id;
   const [applications, items, alerts] = await Promise.all([
     prisma.recruitmentApplication.findMany({
-      where: { candidateId },
+      where: { candidateId,organization:activeJobs().organization },
       select: {
-        id:true, status:true, aiScore:true, submittedAt:true, aiSummary:true,
-        job:{select:{title:true,department:true,slug:true,status:true,deletedAt:true,closingAt:true,organization:{select:{slug:true,deletedAt:true}}}},
+        id:true, publicStage:true, submittedAt:true,
+        job:{select:{jobCode:true,title:true,department:true,slug:true,status:true,deletedAt:true,closingAt:true,organization:{select:{slug:true,deletedAt:true}}}},
       },
       orderBy: {submittedAt:"desc"},
     }),
     prisma.candidateJobItem.findMany({
       where: {candidateId, job:{ ...activeJobs(), applications:{none:{candidateId}} }},
-      select: {saved:true,draft:true,job:{select:{id:true,title:true,slug:true,location:true}}},
+      select: {saved:true,draft:true,job:{select:{id:true,jobCode:true,title:true,slug:true,location:true}}},
       orderBy:{updatedAt:"desc"},
     }),
     alertState(candidateId),
@@ -59,14 +59,14 @@ export default async function CandidateDashboardPage({ searchParams }: {
   const work = items.filter(item => item.saved || item.draft);
   const counters = [
     [label("Submitted","Yaliyotumwa","Envoyées"),applications.length],
-    [stage.IN_REVIEW,applications.filter(a => ["NEW","APPLIED","SCREENING","IN_REVIEW","SHORTLISTED"].includes(a.status)).length],
-    [label("Interviews","Usaili","Entretiens"),applications.filter(a => ["INTERVIEW","INTERVIEW_APPROVED"].includes(a.status)).length],
+    [stage.IN_REVIEW,applications.filter(a => ["Received","Under review","Shortlisted"].includes(a.publicStage)).length],
+    [label("Interviews","Usaili","Entretiens"),applications.filter(a => a.publicStage==="Interview scheduled").length],
   ];
   return <main className="public-site candidate-dashboard vacancies" lang={locale}>
     <header className="candidate-dashboard-header">
       <Link aria-label="Hand in Hand Eastern Africa" className="site-brand" href={base}><SiteBrandLogo className="site-brand-logo" /></Link>
       <nav aria-label={t.account}>
-        <ThemeToggle locale={locale} />
+        <Link href="/candidate/dashboard">Candidate portal</Link><ThemeToggle locale={locale} />
         <Link href={base}>{t.browse}</Link>
         <form action={candidateSignOut}><button type="submit">{label("Sign out","Ondoka","Déconnexion")}</button></form>
       </nav>
@@ -84,20 +84,19 @@ export default async function CandidateDashboardPage({ searchParams }: {
         return <article key={a.id} className="vac-record">
           <div className="vac-line">
             <div><p className="vac-kicker">{job.department}</p>
-              <h3>{open ? <Link href={base+"/"+job.slug}>{job.title}</Link> : job.title}</h3>
+              <h3>{open ? <Link href={base+"/"+job.slug}>{job.title}</Link> : job.title}</h3><small>{job.jobCode}</small>
             </div>
-            <strong className="vac-status">{stage[a.status]}</strong>
+            <strong className="vac-status">{a.publicStage}</strong>
           </div>
           <p>{a.submittedAt.toLocaleDateString(locale,{dateStyle:"medium"})} · {copy.referenceLabel} · {a.id}</p>
-          {a.aiScore !== null && <p>{label("AI screening score","Alama za AI","Score IA")} · {a.aiScore}/100</p>}
-          {a.aiSummary && <p>{a.aiSummary}</p>}
+          <Link href={"/candidate/applications/"+a.id}>View application</Link>
         </article>;
       })}
       {!applications.length && <div className="vac-empty"><h3>{label("No applications yet","Hujatuma ombi","Aucune candidature")}</h3>
         <Link className="vac-btn" href={base}>{t.browse}</Link></div>}
       <h2>{t.saved} · {label("Drafts","Rasimu","Brouillons")}</h2>
       {work.map(({job,draft,saved}) => <article className="vac-record vac-line" key={job.id}>
-        <Link href={base+"/"+job.slug}><strong>{job.title}</strong> · {job.location}</Link>
+        <Link href={base+"/"+job.slug}><strong>{job.title}</strong> · {job.jobCode} · {job.location}</Link>
         <div className="vac-actions">
           {saved && <Toggle signedIn locale={locale} callback="/dashboard" value={{kind:"save",jobId:job.id,enabled:false}} />}
           <Link className="vac-btn" href={base+"/"+job.slug+"/apply"}>{draft ? t.resume : copy.applyCta}</Link>

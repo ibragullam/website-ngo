@@ -56,7 +56,7 @@ export async function PublicJobList({ locale, copy, searchParams }: {
     </form>
     <div className="vac-line vac-heading">
       <h2 id="vac-heading">{copy.jobsLabel} <span>{count}</span></h2>
-      {candidate && <Link className="vac-tool" href={"/dashboard?lang="+locale}>{t.account}<ArrowRight /></Link>}
+      {candidate && <Link className="vac-tool" href={"/candidate/dashboard?lang="+locale}>{t.account}<ArrowRight /></Link>}
     </div>
     {jobs.map(job => {
       const path = base + "/" + job.slug;
@@ -66,7 +66,7 @@ export async function PublicJobList({ locale, copy, searchParams }: {
       const fresh = job.publishedAt && today.getTime()-job.publishedAt.getTime() < 7*86400000;
       return <article className="vac-card" key={job.id}>
         <div>
-          <div className="vac-tags"><span>{job.department}</span>
+          <div className="vac-tags"><span>{job.department}</span><span>{job.jobCode}</span>
             {closing ? <b className="soon">{t.soon}</b> : fresh && <b>{t.fresh}</b>}
           </div>
           <h3><Link href={path}>{job.title}</Link></h3>
@@ -84,7 +84,7 @@ export async function PublicJobList({ locale, copy, searchParams }: {
             {!applied && <Toggle signedIn={!!candidate} locale={locale} callback={path} value={{kind:"save",jobId:job.id,enabled:!item?.saved}} />}
             <Share path={path} locale={locale} />
           </div>
-          <Link className="vac-btn" href={applied ? "/dashboard?lang="+locale : path+"/apply"}>
+          <Link className="vac-btn" href={applied ? "/candidate/dashboard?lang="+locale : path+"/apply"}>
             {applied ? t.applied : item?.draft ? t.resume : copy.applyCta}<ArrowRight />
           </Link>
           <Link className="vac-tool" href={path}>{copy.detailsCta}</Link>

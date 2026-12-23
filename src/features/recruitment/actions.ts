@@ -10,7 +10,7 @@ import {
   jobFormSchema,
 } from "@/features/recruitment/validation";
 import { prisma } from "@/lib/prisma";
-import { sendCandidateStatusEmail } from "@/lib/mailer";
+import { publishDecision } from "@/features/portal/service";
 import { requireRecruitmentManage } from "@/lib/recruitment-auth";
 
 import {protectSlug} from "@/lib/slug-history";
@@ -201,14 +201,8 @@ export async function updateRecruitmentApplicationStatus(
   });
   if (!parsed.success) return { error: "Choose a valid application stage." };
 
-  let notification: {
-    candidateName: string;
-    email: string;
-    jobTitle: string;
-    status: "SHORTLISTED" | "INTERVIEW_APPROVED" | "INTERVIEW_REJECTED" | "HIRED" | "REJECTED";
-  } | null;
   try {
-    notification = await prisma.$transaction(async (transaction) => {
+    await prisma.$transaction(async (transaction) => {
       const application = await transaction.recruitmentApplication.findFirst({
         where: {
           id: parsed.data.applicationId,
@@ -258,25 +252,7 @@ export async function updateRecruitmentApplicationStatus(
           metadata: { from: application.status, to: parsed.data.status },
         },
       });
-      if (
-        statusChanged &&
-        ["SHORTLISTED", "INTERVIEW_APPROVED", "INTERVIEW_REJECTED", "HIRED", "REJECTED"].includes(
-          parsed.data.status
-        )
-      ) {
-        return {
-          candidateName: application.candidateName,
-          email: application.email,
-          jobTitle: application.job.title,
-          status: parsed.data.status as
-            | "SHORTLISTED"
-            | "INTERVIEW_APPROVED"
-            | "INTERVIEW_REJECTED"
-            | "HIRED"
-            | "REJECTED",
-        };
-      }
-      return null;
+      if(statusChanged) await publishDecision(transaction,application.id,parsed.data.status,principal.userId);
     });
   } catch (error) {
     if (error instanceof Error && error.message === "Application not found.") {
@@ -286,21 +262,7 @@ export async function updateRecruitmentApplicationStatus(
     return { error: "Could not update the application. Please try again." };
   }
 
-  let warning: string | null = null;
-  if (notification) {
-    try {
-      await sendCandidateStatusEmail({
-        candidateEmail: notification.email,
-        candidateName: notification.candidateName,
-        jobTitle: notification.jobTitle,
-        status: notification.status,
-      });
-    } catch (error) {
-      logFailure("Could not send candidate status email.", error);
-      warning = "The status was saved, but the candidate email could not be sent.";
-    }
-  }
-
+  const warning = null;
   revalidatePath("/admin/recruitment");
   revalidatePath("/admin/recruitment/applications");
   revalidatePath(`/admin/recruitment/applications/${parsed.data.applicationId}`);

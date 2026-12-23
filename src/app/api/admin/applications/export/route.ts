@@ -32,14 +32,14 @@ export async function GET(request: Request) {
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       controller.enqueue(encoder.encode("\uFEFF" +
-        ["Candidate", "Email", "Job", "Applied at", "AI score", "Status"].map(csvCell).join(",")));
+        ["Candidate", "Email", "Job", "Job code", "Applied at", "AI score", "Status"].map(csvCell).join(",")));
     },
     async pull(controller) {
       const batch = await prisma.recruitmentApplication.findMany({
         where,
         select: {
           id: true, candidateName: true, email: true, submittedAt: true,
-          aiScore: true, status: true, job: { select: { title: true } },
+          aiScore: true, status: true, job: { select: { jobCode: true, title: true } },
         },
         orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
         ...(cursor ? { cursor, skip: 1 } : {}),
@@ -48,7 +48,7 @@ export async function GET(request: Request) {
       if (batch.length) {
         cursor = { id: batch[batch.length - 1].id };
         controller.enqueue(encoder.encode(batch.map((row) => "\r\n" + [
-          row.candidateName, row.email, row.job.title, row.submittedAt.toISOString(),
+          row.candidateName, row.email, row.job.title, row.job.jobCode, row.submittedAt.toISOString(),
           row.aiScore ?? "", row.status,
         ].map(csvCell).join(",")).join("")));
       }

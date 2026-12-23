@@ -16,12 +16,12 @@ export const metadata: Metadata = {
 
 function safeCallbackUrl(value: string | string[] | undefined) {
   if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) {
-    return "/dashboard";
+    return "/candidate/dashboard";
   }
-  return value === "/dashboard" ||
+  return value === "/dashboard" || /^\/candidate\/(dashboard|applications|interviews|profile|settings|documents|saved-jobs|inbox)(\/[0-9a-f-]{36})?$/.test(value) ||
     /^\/(en|sw|fr)\/(?:work-with-us\/)?careers(?:\/[a-z0-9-]+(?:\/apply)?)?$/.test(value)
     ? value
-    : "/dashboard";
+    : "/candidate/dashboard";
 }
 
 export default async function CandidateLoginPage({
@@ -37,7 +37,7 @@ export default async function CandidateLoginPage({
 
 
   const params = await searchParams;
-  if (session?.user?.role === "candidate") redirect(safeCallbackUrl(params.callbackUrl));
+  if (session?.user?.role === "candidate" && await (await import("@/lib/candidate-auth")).getCandidatePrincipal()) redirect(safeCallbackUrl(params.callbackUrl));
   return (
     <AccessPanel>
         <p className="recruitment-login-eyebrow">Job Seeker Portal</p>
@@ -48,7 +48,7 @@ export default async function CandidateLoginPage({
         ) : null}
         <CandidateLoginForm callbackUrl={safeCallbackUrl(params.callbackUrl)} />
         <p className="candidate-auth-switch">
-          New to the job seeker portal? <Link href={"/auth/register?callbackUrl=" + encodeURIComponent(safeCallbackUrl(params.callbackUrl))}>Create an account</Link>
+          <Link href="/candidate/recover">Forgot password?</Link> &middot; New to the job seeker portal? <Link href={"/auth/register?callbackUrl=" + encodeURIComponent(safeCallbackUrl(params.callbackUrl))}>Create an account</Link>
         </p>
     </AccessPanel>
   );

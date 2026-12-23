@@ -36,6 +36,7 @@ const entries = {
   hiring: ["/admin/recruitment","Recruitment dashboard",LayoutDashboard],
   jobs: ["/admin/recruitment/jobs","Job postings",BriefcaseBusiness],
   applications: ["/admin/recruitment/applications","Applications",ClipboardList],
+  communications: ["/admin/recruitment/communications","Communications",MessagesSquare],
   newJob: ["/admin/recruitment/jobs/new","Create a job",Plus],
 } as const;
 type Key = keyof typeof entries;
@@ -63,7 +64,7 @@ export function Workspace({ children, name, organization, email, cms, permission
   }
   if(can("recruitment:read")){
     const keys:Key[]=["hiring","jobs","applications"];
-    if(can("recruitment:manage"))keys.push("newJob");
+    if(can("recruitment:manage"))keys.push("communications","newJob");
     groups.push({title:"Recruitment management",keys});
   }
   if(can("procurement:read"))groups.push({title:"Procurement management",keys:["procurement","reports"]});

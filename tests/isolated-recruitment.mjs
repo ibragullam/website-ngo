@@ -27,7 +27,7 @@ const candidate = org + "@example.invalid";
 const password = randomBytes(24).toString("hex");
 const secret = randomBytes(32).toString("hex");
 const base = "http://localhost:3196";
-let sent = 0, transcript = '';
+let sent = 0, transcript = '', failNext=false;
 const smtp = createServer(socket => {
   socket.write("220 localhost ready\r\n");
   let pending = "", data = false;
@@ -39,6 +39,7 @@ const smtp = createServer(socket => {
       pending = pending.slice(line.length + 2);
       if (data && line !== ".") continue;
       if (data) { sent++; data = false; }
+      if (line === "DATA" && failNext) { failNext=false; socket.write("451 test outage\r\n");continue; }
       if (line === "DATA") data = true;
       if (line === "QUIT") return socket.end("221 bye\r\n");
       socket.write(data ? "354 send\r\n" : "250 OK\r\n");
@@ -157,13 +158,21 @@ try {
     employmentType:"FULL_TIME",workplaceType:"ON_SITE",summary:detail,description:detail,
     responsibilities:detail,requirements:detail,status:"PUBLISHED"});
   assert.equal(job.status,201);
-  const {id: jobId} = await job.json();
+  const {id: jobId,jobCode} = await job.json();
+  assert.match(jobCode,/^HIHEATZ\/\d{3,}\/\d{4}$/);
+  const year = Number(jobCode.split("/")[2]);
+  const samples = await sql('SELECT recruitment_job_code($1,1) AS first, recruitment_job_code($1,1000) AS later, recruitment_job_year($2) AS rollover',
+    [2026,"2026-12-31 21:00:00"]);
+  assert.deepEqual(samples.rows[0],{first:"HIHEATZ/001/2026",later:"HIHEATZ/1000/2026",rollover:2027});
+  assert.equal(year,Number(new Intl.DateTimeFormat("en",{year:"numeric",timeZone:"Africa/Dar_es_Salaam"}).format(new Date())));
   const updateSlug = slug => fetch(base+"/api/jobs/"+jobId,{method:"PATCH",headers:{cookie:staff,origin:base,"Content-Type":"application/json"},body:JSON.stringify({slug})});
   const jobHtml=await (await call("/en/work-with-us/careers/project-manager")).text();
+  assert.ok(jobHtml.includes(jobCode));
   assert.ok(jobHtml.includes('"@type":"JobPosting"')&&jobHtml.includes('"datePosted"'));
   assert.match((await call("/en/work-with-us/careers/project-manager/apply")).headers.get("x-robots-tag"),/noindex/);
   assert.equal((await updateSlug("apply")).status,400);
   assert.equal((await updateSlug("project-manager")).status,200);
+  assert.equal((await sql('SELECT "jobCode" FROM "RecruitmentJob" WHERE id=$1',[jobId])).rows[0].jobCode,jobCode);
   await sql(`UPDATE "CandidateJobAlert" SET "deliveredThrough"=now()-interval '2 hours' WHERE "candidateId"=(SELECT id FROM "Candidate" WHERE email=$1)`,[candidate]);
   const digest = () => call("/api/admin/job-alerts","","{}",{authorization:"Bearer "+secret}).then(r=>r.json());
   assert.equal((await digest()).sent,1);
@@ -252,7 +261,8 @@ try {
   await sql(`UPDATE "RecruitmentApplication" SET "aiScreenedAt"=now() WHERE id=$1`,[appId]);
   await Promise.all([decide(),decide()]);
   assert.equal(await state(),"INTERVIEW_APPROVED");
-  assert.equal(sent,3);
+  assert.equal(sent,2);
+  if(process.env.PORTAL_TESTS==="1")await (await import("./candidate-portal.mjs")).portalTests({fail:()=>{failNext=true;},base,user,staff,appId,jobCode,call,json,login,password,sql});
   console.log("Concurrent recovery, expired link, simultaneous decisions and SMTP capture passed");
   await sql(`INSERT INTO "RecruitmentApplication" (id,"organizationId","jobId","candidateName",email,"coverLetter","resumeObjectKey","resumeFileName","resumeSizeBytes","consentAt","updatedAt")
     SELECT gen_random_uuid(),$1,$2,'Batch '||i,i||'@example.invalid','Test',gen_random_uuid()::text,'file.pdf',12,now(),now() FROM generate_series(1,5001) i`,[org,jobId]);

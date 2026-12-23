@@ -34,7 +34,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [ ...["/admin/:path*","/auth/:path*","/api/:path*","/dashboard/:path*","/staff-hub","/:lang(en|sw|fr)/work-with-us/careers/:slug/apply"].map(source=>({source,headers:[{key:"X-Robots-Tag",value:"noindex, nofollow"}]})), {
+    return [ ...["/admin/:path*","/candidate/:path*","/auth/:path*","/api/:path*","/dashboard/:path*","/staff-hub","/:lang(en|sw|fr)/work-with-us/careers/:slug/apply"].map(source=>({source,headers:[{key:"X-Robots-Tag",value:"noindex, nofollow"}]})), {
       source: "/:path*",
       headers: [
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },

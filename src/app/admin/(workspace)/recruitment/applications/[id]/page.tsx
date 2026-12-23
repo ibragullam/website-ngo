@@ -55,7 +55,7 @@ export default async function RecruitmentApplicationDetailPage({
       </div>
       <header className="recruitment-page-header recruitment-candidate-header">
         <div>
-          <p className="recruitment-eyebrow">{application.job.title}</p>
+          <p className="recruitment-eyebrow">{application.job.title} ? {application.job.jobCode}</p>
           <h1>{application.candidateName}</h1>
           <div className="recruitment-candidate-contact">
             <a href={`mailto:${application.email}`}>
@@ -106,6 +106,8 @@ export default async function RecruitmentApplicationDetailPage({
                 <h3>Expected salary range</h3>
                 <p>{answerText(application.answers, "salaryRange")}</p>
               </div></>}
+              {application.attachments.map(file=><a key={file.id} href={`/admin/recruitment/applications/${application.id}/resume?extra=${file.id}`}>{file.name}</a>)}
+              <a className="recruitment-button" href={"/admin/recruitment/communications?application="+application.id}>Candidate communications</a>
               {hasCertificate && <a className="recruitment-button recruitment-button-secondary"
                 href={`/admin/recruitment/applications/${application.id}/resume?file=certificate`}>Download professional certifications</a>}
             </div>

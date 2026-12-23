@@ -94,7 +94,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const candidate = await prisma.candidate.findUnique({
           where: { email },
-          select: { id: true, fullName: true, email: true, passwordHash: true },
+          select: { id: true, fullName: true, email: true, sessionVersion:true, passwordHash: true },
         });
         if (!candidate) return null;
 
@@ -103,7 +103,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         await resetRecruitmentAttempts("candidate-login", email);
         return {
-          id: candidate.id,
+          id: candidate.id,sessionVersion:candidate.sessionVersion,
           name: candidate.fullName,
           email: candidate.email,
           role: "candidate",

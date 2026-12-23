@@ -1,4 +1,5 @@
-﻿import { screeningAnswers, maxUpload } from "@/features/recruitment/profile";
+import { notify,owned } from "@/features/portal/service";
+import { screeningAnswers, maxUpload } from "@/features/recruitment/profile";
 import { logFailure } from "@/lib/operational-log";
 import { Prisma } from "@/generated/prisma/client";
 import { after } from "next/server";
@@ -52,6 +53,10 @@ export async function POST(request: Request) {
   const { profile, coverLetter } = parsed.data;
   const certificate = formData.get("certificate");
   if (certificate !== null && !(certificate instanceof File)) return new Response(null, {status:400});
+  const extra=formData.getAll("document").map(String);
+  if(extra.length>20||extra.some(id=>!/^[a-f0-9-]{36}$/i.test(id))||
+    (extra.length && await prisma.candidateFile.count({where:{candidateId:candidate.id,id:{in:extra}}})!==extra.length))
+    return new Response(null,{status:400});
   const resume = formData.get("resume");
   if (!(resume instanceof File) || resume.size === 0 || resume.size + (certificate?.size ?? 0) > maxUpload) {
     return NextResponse.json({ error: "Upload a resume. The combined limit is 5 MB." }, { status: 400 });
@@ -101,6 +106,7 @@ export async function POST(request: Request) {
           organizationId: job.organizationId,
           jobId: job.id,
           candidateId: candidate.id,
+          attachments:{connect:extra.map(id=>({id}))},
           candidateName: [profile.firstName,profile.middleName,profile.lastName].filter(Boolean).join(" "),
           email: profile.email,
           phone: profile.phone,
@@ -132,6 +138,7 @@ export async function POST(request: Request) {
           metadata: { jobId: job.id, candidateId: candidate.id },
         },
       });
+      await notify(transaction,created.id,"acknowledgment");
       return created;
     });
 
@@ -142,7 +149,7 @@ export async function POST(request: Request) {
         logFailure("Could not complete post-response recruitment screening.", error);
       }
     });
-    return NextResponse.json({ id: application.id, status: "SCREENING" }, { status: 201 });
+    return NextResponse.json({ id: application.id, status: "Received" }, { status: 201 });
   } catch (error) {
     for (const file of files) try {
       await removeResume(file.absolutePath);
@@ -171,15 +178,14 @@ export async function GET() {
   }
 
   const applications = await prisma.recruitmentApplication.findMany({
-    where: { candidateId: candidate.id },
+    where: owned(candidate.id),
     select: {
       id: true,
-      status: true,
-      aiScore: true,
+      publicStage: true,
       submittedAt: true,
       job: {
         select: {
-          title: true,
+          jobCode: true, title: true,
           department: true,
           slug: true,
         },
@@ -187,5 +193,5 @@ export async function GET() {
     },
     orderBy: { submittedAt: "desc" },
   });
-  return NextResponse.json(applications);
+  return NextResponse.json(applications.map(({publicStage,...item})=>({...item,status:publicStage})));
 }
