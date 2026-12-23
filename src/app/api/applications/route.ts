@@ -1,3 +1,4 @@
+﻿import { screeningAnswers, maxUpload } from "@/features/recruitment/profile";
 import { logFailure } from "@/lib/operational-log";
 import { Prisma } from "@/generated/prisma/client";
 import { after } from "next/server";
@@ -13,7 +14,7 @@ import { isSameOriginMutation } from "@/lib/recruitment-api";
 
 const SLUG_OR_ORG = process.env.RECRUITMENT_ORGANIZATION_SLUG?.trim() || "chigaitan";
 
-function parseAnswers(value: FormDataEntryValue | null) {
+function parseProfile(value: FormDataEntryValue | null) {
   if (typeof value !== "string") return null;
   try {
     return JSON.parse(value) as unknown;
@@ -41,16 +42,19 @@ export async function POST(request: Request) {
   const parsed = candidateApplicationSchema.safeParse({
     jobId: formData.get("jobId"),
     coverLetter: formData.get("coverLetter"),
-    answers: parseAnswers(formData.get("answers")),
+    profile: parseProfile(formData.get("profile")),
     consent: formData.get("consent"),
   });
   if (!parsed.success) {
     return NextResponse.json({ error: "Check the application fields and try again." }, { status: 400 });
   }
 
+  const { profile, coverLetter } = parsed.data;
+  const certificate = formData.get("certificate");
+  if (certificate !== null && !(certificate instanceof File)) return new Response(null, {status:400});
   const resume = formData.get("resume");
-  if (!(resume instanceof File) || resume.size === 0) {
-    return NextResponse.json({ error: "Upload a PDF or Word resume up to 5 MB." }, { status: 400 });
+  if (!(resume instanceof File) || resume.size === 0 || resume.size + (certificate?.size ?? 0) > maxUpload) {
+    return NextResponse.json({ error: "Upload a resume. The combined limit is 5 MB." }, { status: 400 });
   }
 
   const today = new Date();
@@ -80,29 +84,31 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Too many applications for this role. Try again later." }, { status: 429 });
   }
 
-  let storedResume: Awaited<ReturnType<typeof storeResume>>;
+  const files: NonNullable<Awaited<ReturnType<typeof storeResume>>>[] = [];
   try {
-    storedResume = await storeResume(resume);
-  } catch (error) {
-    logFailure("Could not store a candidate resume.", error);
-    return NextResponse.json({ error: "Resume upload failed. Try again." }, { status: 500 });
-  }
-  if (!storedResume) {
-    return NextResponse.json({ error: "Resume must be a valid PDF or Word file up to 5 MB." }, { status: 400 });
-  }
-
-  try {
+    for (const file of certificate ? [resume,certificate] : [resume]) {
+      const saved = await storeResume(file);
+      if (!saved) {
+        for (const prior of files) await removeResume(prior.absolutePath);
+        return NextResponse.json({error:"Invalid attachment."},{status:400});
+      }
+      files.push(saved);
+    }
+    const [storedResume, cert] = files;
     const application = await prisma.$transaction(async (transaction) => {
       const created = await transaction.recruitmentApplication.create({
         data: {
           organizationId: job.organizationId,
           jobId: job.id,
           candidateId: candidate.id,
-          candidateName: candidate.fullName,
-          email: candidate.email,
-          phone: candidate.phone,
+          candidateName: [profile.firstName,profile.middleName,profile.lastName].filter(Boolean).join(" "),
+          email: profile.email,
+          phone: profile.phone,
           coverLetter: parsed.data.coverLetter,
-          answers: parsed.data.answers,
+          answers: {
+            ...screeningAnswers(profile,coverLetter), profile,
+            ...(cert ? { certificateKey: cert.objectKey } : {}),
+          },
           resumeObjectKey: storedResume.objectKey,
           resumeFileName: storedResume.fileName,
           resumeSizeBytes: storedResume.sizeBytes,
@@ -138,8 +144,8 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ id: application.id, status: "SCREENING" }, { status: 201 });
   } catch (error) {
-    try {
-      await removeResume(storedResume.absolutePath);
+    for (const file of files) try {
+      await removeResume(file.absolutePath);
     } catch (cleanupError) {
       if (!(cleanupError instanceof Error && "code" in cleanupError && cleanupError.code === "ENOENT")) {
         logFailure("Could not remove an unclaimed candidate resume.", cleanupError);

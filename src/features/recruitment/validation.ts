@@ -1,3 +1,4 @@
+﻿import { profileSchema } from "./profile";
 import { z } from "zod";
 
 export const jobStatusValues = ["DRAFT", "PUBLISHED", "CLOSED", "ARCHIVED"] as const;
@@ -41,11 +42,7 @@ export const candidateRegistrationFormSchema = candidateRegistrationSchema.exten
 export const candidateApplicationSchema = z.object({
   jobId: z.string().uuid(),
   coverLetter: z.string().trim().min(50).max(2_000),
-  answers: z.object({
-    interest: z.string().trim().min(20).max(1_000),
-    experience: z.string().trim().min(20).max(1_000),
-    salaryRange: z.string().trim().min(2).max(200),
-  }),
+  profile: profileSchema,
   consent: z.literal("accepted"),
 });
 

@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
@@ -116,18 +116,30 @@ test("candidate registration normalizes email and enforces a strong matching pas
   );
 });
 
-test("candidate applications require all screening answers and a valid job UUID", () => {
+test("candidate applications require a complete profile and a valid job UUID", () => {
   const valid = candidateApplicationSchema.safeParse({
     jobId: "352a0f1d-91a6-438e-a210-dfd2408b58c1",
     coverLetter: "I am interested in this role because I have relevant experience.",
-    answers: {
-      interest: "I am interested because this work supports local communities.",
-      experience: "I have several years of relevant community programme experience.",
-      salaryRange: "TZS 2,000,000-2,500,000",
-    },
+    profile: {
+    firstName:"Sample", middleName:"", lastName:"Applicant", email:"qa@example.org",
+    phone:"+255 700 000 000", address:"Dar es Salaam, Tanzania", nationality:"Tanzanian",
+    birthCountry:"Tanzania", birthDate:"1990-01-01", education:"Community development degree",
+    employed:"yes", currentOrganisation:"Example", currentPosition:"Coordinator",
+    currentFrom:"2022-01-01",currentTo:"Present",leaving:"",moreEducation:"",
+    previousOrganisation:"Previous",previousPosition:"Officer",previousFrom:"2018-01-01",
+    previousTo:"2021-12-31",responsibilities:"",experience:"",expectedSalary:"TZS 2000000",
+    currentSalary:"TZS 1000000",benefits:"Health insurance",notice:"One month",
+  },
     consent: "accepted",
   });
   assert.equal(valid.success, true);
+  if (valid.success) {
+    for (const change of [{nationality:" "},{birthDate:"2020-02-31"},{employed:"no"},
+      {previousTo:"2015-01-01"},{expectedSalary:""},{email:"wrong"},{notice:""}]) {
+      assert.equal(candidateApplicationSchema.safeParse({...valid.data,profile:{...valid.data.profile,...change}}).success,false);
+    }
+    assert.ok(candidateApplicationSchema.safeParse({...valid.data,profile:{...valid.data.profile,employed:"no",currentTo:"2024-02-29"}}).success);
+  }
 
   assert.equal(
     candidateApplicationSchema.safeParse({
@@ -176,4 +188,13 @@ test("HR confirmation rejects foreign origins and incomplete forms", async () =>
   }));
   assert.equal((await submit("https://foreign.invalid")).status, 403);
   assert.equal((await submit(new URL(process.env.SITE_URL || url).origin)).status, 400);
+});
+
+test("resume import recognises labelled contact and education fields", async ()=>{
+  const {extractProfile}=await import("../src/features/recruitment/resume-reader");
+  const found=extractProfile("Sample Applicant\nEmail: test@example.org\nMobile: +255 700 000 000\nEducation: BSc\nAddress: Dar es Salaam");
+  assert.equal(found.lastName,"Applicant");
+  assert.equal(found.address,"Dar es Salaam");
+  assert.equal(found.education,"BSc");
+  assert.equal(found.phone,"+255 700 000 000");
 });

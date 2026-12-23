@@ -1,3 +1,4 @@
+﻿import { draftProfile, keys, labels } from "@/features/recruitment/profile";
 import { ArrowLeft, Download, Mail, Phone } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,6 +38,10 @@ export default async function RecruitmentApplicationDetailPage({
     parsedId.data
   );
   if (!application) notFound();
+  const answers = application.answers;
+  const details = answers && typeof answers === "object" && !Array.isArray(answers) ? answers : null;
+  const profile = draftProfile.safeParse(details?.profile).data;
+  const hasCertificate = typeof details?.certificateKey === "string";
 
   return (
     <div className="recruitment-page">
@@ -81,10 +86,14 @@ export default async function RecruitmentApplicationDetailPage({
             <div className="recruitment-panel-heading">
               <div>
                 <p className="recruitment-eyebrow">CANDIDATE RESPONSE</p>
-                <h2 id="application-answers">Screening questions</h2>
+                <h2 id="application-answers">Application details</h2>
               </div>
             </div>
             <div className="recruitment-answer-list">
+              {profile ? keys.filter(key => profile[key]).map(key => <div key={key}>
+                <h3>{labels[key][0]}</h3>
+                <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{profile[key]}</p>
+              </div>) : <>
               <div>
                 <h3>Why are you interested in this role?</h3>
                 <p>{answerText(application.answers, "interest")}</p>
@@ -96,7 +105,9 @@ export default async function RecruitmentApplicationDetailPage({
               <div>
                 <h3>Expected salary range</h3>
                 <p>{answerText(application.answers, "salaryRange")}</p>
-              </div>
+              </div></>}
+              {hasCertificate && <a className="recruitment-button recruitment-button-secondary"
+                href={`/admin/recruitment/applications/${application.id}/resume?file=certificate`}>Download professional certifications</a>}
             </div>
           </section>
 

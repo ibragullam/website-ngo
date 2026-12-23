@@ -1,64 +1,43 @@
-"use client";
+﻿"use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
+import { UploadCloud } from "lucide-react";
+import { blankProfile, dates, formats, keys, labels, limit, maxUpload, multiline, optional, profileSchema, screeningAnswers, type Field, type Profile } from "@/features/recruitment/profile";
+import styles from "./application.module.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { careerCopy } from "@/lib/career-copy";
 import type { Draft } from "@/features/recruitment/preferences";
 import { savePreference } from "./career-tools";
-import { useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
-
-import { candidateApplicationSchema } from "@/features/recruitment/validation";
 import type { SiteMessages } from "@/lib/i18n";
 import type { Locale } from "@/lib/locales";
-
-type ApplicationInput = z.input<typeof candidateApplicationSchema>;
-type ApplicationOutput = z.output<typeof candidateApplicationSchema>;
 
 const questionCopy: Record<
   Locale,
   {
-    interest: string;
-    experience: string;
-    salaryRange: string;
     loginTitle: string;
     loginDescription: string;
     signIn: string;
     register: string;
-    submitting: string;
   }
 > = {
   en: {
-    interest: "Why are you interested in this role?",
-    experience: "Describe your most relevant experience",
-    salaryRange: "What is your expected salary range?",
     loginTitle: "Sign in to apply",
     loginDescription: "Create a candidate account or sign in to submit and track an application.",
     signIn: "Sign in",
     register: "Create account",
-    submitting: "Submitting… AI screening will begin after submission.",
   },
   sw: {
-    interest: "Kwa nini una nia ya nafasi hii?",
-    experience: "Eleza uzoefu wako unaohusiana zaidi na nafasi hii",
-    salaryRange: "Unatarajia mshahara wa kiwango gani?",
     loginTitle: "Ingia ili kutuma ombi",
     loginDescription: "Fungua akaunti ya mwombaji au ingia ili kutuma na kufuatilia ombi lako.",
     signIn: "Ingia",
     register: "Fungua akaunti",
-    submitting: "Inatuma… Uchunguzi wa AI utaanza baada ya kutuma.",
   },
   fr: {
-    interest: "Pourquoi ce poste vous intéresse-t-il ?",
-    experience: "Décrivez votre expérience la plus pertinente",
-    salaryRange: "Quelle est votre fourchette salariale souhaitée ?",
     loginTitle: "Connectez-vous pour postuler",
     loginDescription: "Créez un compte candidat ou connectez-vous pour envoyer et suivre votre candidature.",
     signIn: "Se connecter",
     register: "Créer un compte",
-    submitting: "Envoi… L’analyse par IA commencera après l’envoi.",
   },
 };
 
@@ -112,153 +91,204 @@ export function PublicApplicationForm({
   copy: SiteMessages["careers"];
 }) {
   const router = useRouter();
-
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [fileError, setFileError] = useState<string | null>(null);
-  const wording = questionCopy[locale];
-  const {
-    register,
-    handleSubmit, trigger, control, getValues,
-    formState: { errors, isSubmitting },
-  } = useForm<ApplicationInput, undefined, ApplicationOutput>({
-    mode: "onChange",
-    resolver: zodResolver(candidateApplicationSchema),
-    defaultValues: {
-      jobId,
-      coverLetter: draft?.coverLetter ?? "",
-      answers: draft?.answers ?? { interest: "", experience: "", salaryRange: "" },
-    },
-  });
-
   const t = careerCopy(locale);
-  const [step, setStep] = useState(0);
-  const [file, setFile] = useState<File | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const language = locale === "sw" ? 1 : locale === "fr" ? 2 : 0;
+  const tr = (en:string,sw:string,fr:string) => [en,sw,fr][language];
+  const names = candidate.fullName.trim().split(/\s+/);
+  const [profile,setProfile] = useState<Profile>(()=> draft?.profile ?? {
+    ...blankProfile, firstName:names[0], lastName:names.length>1 ? names.at(-1)! : "",
+    middleName:names.slice(1,-1).join(" "),email:candidate.email,phone:candidate.phone ?? "",
+    experience:draft?.answers.experience ?? "",expectedSalary:draft?.answers.salaryRange ?? "",
+  });
+  const [letter,setLetter] = useState(draft?.coverLetter ?? "");
+  const [resume,setResume] = useState<File|null>(null);
+  const [certificate,setCertificate] = useState<File|null>(null);
+  const [busy,setBusy] = useState(false);
+  const [review,setReview] = useState(false);
+  const [message,setMessage] = useState("");
+  const [error,setError] = useState("");
+  const [reading,setReading] = useState(false);
+  const version = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
-  const values = useWatch({ control });
-  const busy = saving || isSubmitting;
-  const move = (next: number) => {
-    setServerError(null);
-    setFileError(null);
-    setStep(next);
-    requestAnimationFrame(() => heading.current?.focus());
-  };
-  async function advance() {
-    if (step === 1 && !(await trigger(["coverLetter","answers.experience"], { shouldFocus: true }))) return;
-    if (step === 2 && !(await trigger(["answers.interest","answers.salaryRange"], { shouldFocus: true }))) return;
-    if (step === 3 && (!file || file.size < 8 || file.size > 5*1024*1024 || !/\.(pdf|docx?)$/i.test(file.name))) {
-      setFileError(copy.applicationErrors.resume);
-      return;
+  const attachment = useRef<HTMLDivElement>(null);
+  const optionalText = tr("Optional","Si lazima","Facultatif");
+  const present = tr("Present","Hadi sasa","À ce jour");
+  const resumeLabel = tr("Resume","Wasifu","CV");
+  const certificateLabel = tr("Professional certifications","Vyeti vya taaluma","Certifications professionnelles");
+  const coverLabel = tr("Cover letter","Barua ya maombi","Lettre de motivation");
+  const sizeError = tr("Use PDF, DOC, DOCX, ODT or RTF. Both files together must be at most 5 MB.","Tumia PDF, DOC, DOCX, ODT au RTF. Jumla isizidi MB 5.","PDF, DOC, DOCX, ODT ou RTF. Maximum 5 Mo au total.");
+  const errors = copy.applicationErrors;
+  const personal = keys.slice(0,keys.indexOf("education"));
+  const work = keys.slice(personal.length,keys.indexOf("expectedSalary"));
+  const salary = keys.slice(keys.indexOf("expectedSalary"));
+  const options = {"":"—",yes:tr("Yes","Ndiyo","Oui"),no:tr("No","Hapana","Non")};
+
+  function update(key:Field,value:string) {
+    setProfile(old=>({...old,[key]:value,...(key==="employed" ? {
+      currentTo:value==="yes" ? "Present" : old.currentTo==="Present" ? "" : old.currentTo,
+    } : {})}));
+    setMessage(""); setError("");
+  }
+
+  async function selectFile(file:File|null,kind:"import"|"resume"|"certificate") {
+    setMessage(""); setError("");
+    const cert = kind==="certificate";
+    if (file && (!/\.(pdf|docx?|odt|rtf)$/i.test(file.name) || file.size<8 ||
+      file.size+((cert ? resume : certificate)?.size ?? 0)>maxUpload)) {
+      setError(sizeError); return;
     }
-    move(step + 1);
-  }
-  async function store() {
-    setSaving(true);
-    setServerError(null);
-    const { coverLetter, answers } = getValues();
+    if (cert) {setCertificate(file); return;}
+    const id = ++version.current;
+    setResume(file);
+    setReading(false);
+    if (!file || kind!=="import") return;
+    setReading(true);
+    const fallback = tr("Resume attached. We couldn’t read more details. Complete the fields below.","Wasifu umeambatishwa. Jaza sehemu zilizosalia.","CV joint. Complétez les champs manuellement.");
     try {
-      await savePreference({ kind: "draft", jobId, draft: { coverLetter, answers } });
-      setSaved(true);
-    } catch { setServerError(copy.applicationErrors.failed); }
-    finally { setSaving(false); }
+      const {readResume} = await import("@/features/recruitment/resume-reader");
+      const found = await readResume(file);
+      if (id!==version.current) return;
+      const available = keys.filter(k=>found[k] && !profile[k] && found[k]!.length<=limit(k));
+      setProfile(old=>{
+        const next = {...old};
+        for(const key of available) if(!old[key]) next[key]=found[key]!;
+        return next;
+      });
+      setMessage(available.length ? tr("Review the imported fields","Hakiki taarifa zilizoingizwa","Vérifiez les champs importés")+" · "+available.map(k=>labels[k][language]).join(", ") : fallback);
+    } catch { if(id===version.current) setMessage(fallback); }
+    finally { if(id===version.current) setReading(false); }
   }
-  const submit = () => handleSubmit(async data => {
-    if (!file) { move(3); return; }
-    const form = new FormData();
-    form.set("resume",file);
-    form.set("jobId",data.jobId);
-    form.set("coverLetter",data.coverLetter);
-    form.set("answers", JSON.stringify(data.answers));
-    form.set("consent",data.consent);
-    setServerError(null);
+
+  function upload(kind:"import"|"resume"|"certificate", label:string) {
+    const file = kind==="certificate" ? certificate : resume;
+    return <div className={styles.upload}>
+      <label onDragOver={e=>e.preventDefault()} onDrop={e=>{
+        e.preventDefault();
+        if(!busy && e.dataTransfer.files.length===1) void selectFile(e.dataTransfer.files[0],kind);
+      }}>
+        <UploadCloud aria-hidden size={25}/>
+        <span>{label}</span>
+        <small>{file?.name ?? tr("Choose a file or drag and drop here","Chagua faili au liburute hapa","Choisissez ou déposez un fichier ici")}</small>
+        <input type="file" name={kind} accept={formats} aria-label={label} disabled={busy}
+          onChange={e=>{const f=e.target.files?.[0]; e.target.value=""; if(f) void selectFile(f,kind);}}/>
+      </label>
+      {file && <button type="button" disabled={busy} onClick={()=>selectFile(null,kind)}>{tr("Remove","Ondoa","Supprimer")}</button>}
+    </div>;
+  }
+
+  function field(key:Field) {
+    const required = !optional.has(key);
+    const current = key==="currentTo" && profile.employed==="yes";
+    const props = {name:key, required, value:profile[key],maxLength:limit(key),
+      onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>)=>update(key,e.target.value)};
+    const hint = key==="phone" ? tr("The hiring team may use this number to contact you about this job.","Timu ya ajira inaweza kukupigia kuhusu kazi hii.","Le service de recrutement pourra vous contacter à ce numéro.") :
+      key==="address" ? tr("Include your city, region and country.","Weka mji, mkoa na nchi.","Indiquez votre ville, région et pays.") :
+      key==="currentOrganisation" ? tr("If not employed, enter your most recent position.","Kama hujaajiriwa, andika kazi ya mwisho.","Sans emploi, indiquez votre dernier poste.") : "";
+    return <label key={key} className={multiline.has(key)||key==="address"||key==="employed" ? styles.wide : undefined}>
+      <span>{required && <b>* </b>}{labels[key][language]} {!required && <small>({optionalText})</small>}</span>
+      {key==="employed" ? <select name={key} value={profile[key]} onChange={props.onChange}>{Object.entries(options).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select> :
+        multiline.has(key) ? <textarea {...props} rows={3}/> :
+        current ? <input name={key} readOnly value={present}/> :
+        <input {...props} type={dates.has(key)?"date":key==="email"?"email":key==="phone"?"tel":"text"}
+          max={dates.has(key)?new Date().toISOString().slice(0,10):undefined}
+          min={key==="previousTo"?profile.previousFrom:key==="currentTo"?profile.currentFrom:undefined}
+          placeholder={key==="address"?"Dar es Salaam, United Republic of Tanzania":key.endsWith("Salary")?"TZS":dates.has(key)?"MM/DD/YYYY":undefined}/>}
+      {hint && <small>{hint}</small>}
+    </label>;
+  }
+  async function save() {
+    setBusy(true);setError("");setMessage("");
     try {
-      const response = await fetch("/api/applications",{ method:"POST", body:form });
-      if (!response.ok) {
-        const err = copy.applicationErrors;
-        setServerError(response.status === 409 ? err.duplicate : response.status === 404 ? err.unavailable :
-          response.status === 429 ? err.rateLimited : response.status === 400 ? err.resume : err.failed);
+      await savePreference({kind:"draft",jobId,draft:{profile,coverLetter:letter,answers:screeningAnswers(profile,letter)}});
+      setMessage(t.stored);
+    } catch {setError(errors.failed);}
+    finally {setBusy(false);}
+  }
+  function showReview(value:boolean) {
+    setReview(value);setMessage("");setError("");
+    requestAnimationFrame(()=>heading.current?.focus());
+  }
+  async function submit(event:React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy||reading) return;
+    const form = event.currentTarget;
+    if (!review) {
+      if (!resume) {
+        setError(resumeLabel+" · "+sizeError);
+        attachment.current?.querySelector("input")?.focus(); return;
+      }
+      const parsed=profileSchema.safeParse(profile);
+      if(!parsed.success) {
+        const key=parsed.error.issues[0].path[0] as Field;
+        const input = form.elements.namedItem(key) as HTMLInputElement;
+        input.setCustomValidity(errors.invalid+" · "+labels[key][language]);
+        input.reportValidity(); input.setCustomValidity(""); return;
+      }
+      if(letter.trim().length<50){setError(coverLabel+" · "+t.min+" 50");form.querySelector("textarea[name=coverLetter]")?.scrollIntoView();return;}
+      setProfile(parsed.data);showReview(true); return;
+    }
+    if (!resume) return;
+    const body = new FormData(form);
+    body.set("jobId",jobId);body.set("profile",JSON.stringify(profile));body.set("coverLetter",letter);
+    body.set("resume",resume); if(certificate)body.set("certificate",certificate);
+    setBusy(true);setError("");
+    try {
+      const response=await fetch("/api/applications",{method:"POST",body});
+      if(!response.ok){
+        setError(response.status===409?errors.duplicate:response.status===404?errors.unavailable:
+          response.status===429?errors.rateLimited:[400,413].includes(response.status)?sizeError:errors.failed);
         return;
       }
-      const { id } = await response.json();
-      router.push("/dashboard?lang=" + locale + "&submitted=" + encodeURIComponent(id));
-    } catch { setServerError(copy.applicationErrors.failed); }
-  }, () => setServerError(copy.applicationErrors.invalid))();
-
-  return (
-    <form className="career-application-form vac-wizard" noValidate
-      onChange={() => setSaved(false)}
-      onSubmit={event => {
-        event.preventDefault();
-        if (!busy) void (step === 4 ? submit() : advance());
-      }}>
-      <p className="vac-kicker">{jobTitle}</p>
-      <h2 tabIndex={-1} ref={heading}>{step+1} / 5 · {t.steps[step]}</h2>
-      <ol>{t.steps.map((name,i) => <li key={name} aria-current={i === step ? "step" : undefined} className={i <= step ? "filled" : ""}>{name}</li>)}</ol>
-      {step === 0 && <>
-        <p>{copy.applicationDescription}</p>
-        <dl className="vac-review">
-          <dt>{copy.nameLabel}</dt><dd>{candidate.fullName}</dd>
-          <dt>{copy.emailFieldLabel}</dt><dd>{candidate.email}</dd>
-          {candidate.phone && <><dt>{copy.phoneLabel}</dt><dd>{candidate.phone}</dd></>}
-        </dl>
-      </>}
-      {step === 1 && <div className="career-form-grid" key="experience">
-        <label className="career-form-full">{t.letter}
-          <textarea rows={6} required maxLength={2000} {...register("coverLetter")} />
-          <span>{t.min}: 50 · {values.coverLetter?.length ?? 0} / 2000</span>
-          {errors.coverLetter && <small role="alert">{copy.applicationErrors.invalid}</small>}
-        </label>
-        <label className="career-form-full">{wording.experience}
-          <textarea rows={4} required maxLength={1000} {...register("answers.experience")} />
-          <span>{t.min}: 20 · {values.answers?.experience?.length ?? 0} / 1000</span>
-          {errors.answers?.experience && <small role="alert">{copy.applicationErrors.invalid}</small>}
-        </label>
-      </div>}
-      {step === 2 && <div className="career-form-grid" key="questions">
-        <label className="career-form-full">{wording.interest}
-          <textarea rows={4} maxLength={1000} required {...register("answers.interest")} />
-          <span>{t.min}: 20 · {values.answers?.interest?.length ?? 0} / 1000</span>
-          {errors.answers?.interest && <small role="alert">{copy.applicationErrors.invalid}</small>}
-        </label>
-        <label className="career-form-full">{wording.salaryRange}
-          <input required maxLength={200} {...register("answers.salaryRange")} />
-          {errors.answers?.salaryRange && <small role="alert">{t.min}: 2</small>}
-        </label>
-      </div>}
-      <div hidden={step !== 3}>
-        <div className="career-form-grid">
-          <label className="career-form-full career-file-field">{copy.resumeLabel}
-            <input required type="file" accept=".pdf,.doc,.docx" onChange={e => {
-              setFile(e.target.files?.[0] ?? null); setFileError(null);
-            }} />
-            <span>{copy.resumeHelp}</span>
-          </label>
+      const {id}=await response.json();
+      router.push("/dashboard?lang="+locale+"&submitted="+encodeURIComponent(id));
+    }catch{setError(errors.failed);}
+    finally{setBusy(false);}
+  }
+  return <form className={"career-application-form vac-wizard "+styles.form} onSubmit={submit}>
+    <p className="vac-kicker">{jobTitle}</p>
+    <h2 ref={heading} tabIndex={-1}>{review?t.steps[4]:tr("Autofill application","Jaza maombi kiotomatiki","Préremplir la candidature")}</h2>
+    {!review ? <>
+      <p>{tr("Save time by importing your resume.","Okoa muda kwa kuingiza wasifu wako.","Gagnez du temps en important votre CV.")} {formats.split(",").join(", ")}</p>
+      {upload("import",tr("Import resume","Ingiza wasifu","Importer le CV"))}
+      <p>{tr("Only empty fields are filled. Review the details before submitting.","Ni sehemu tupu pekee zinazojazwa. Hakiki kabla ya kutuma.","Seuls les champs vides seront remplis. Vérifiez avant l’envoi.")}</p>
+      <div role="status">{reading?tr("Reading resume…","Inasoma wasifu…","Lecture du CV…"):message}</div>
+      <p><b>*</b> {tr("Required fields","Sehemu za lazima","Champs obligatoires")}</p>
+      <section><h3>{tr("Personal information","Taarifa binafsi","Informations personnelles")}</h3>
+        <div className={styles.grid}>{personal.map(field)}</div>
+      </section>
+      <section><h3>{t.steps[0]}</h3>
+        <div className={styles.grid}>{work.map(field)}</div>
+        <div ref={attachment}>
+          {upload("resume","* "+resumeLabel)}
+          {upload("certificate",certificateLabel+" ("+optionalText+")")}
+          <p>{sizeError}</p>
         </div>
-      </div>
-      {step === 4 && <>
-        <dl className="vac-review">
-          <dt>{copy.nameLabel}</dt><dd>{candidate.fullName} · {candidate.email}</dd>
-          <dt>{t.letter}</dt><dd>{values.coverLetter}</dd>
-          <dt>{wording.experience}</dt><dd>{values.answers?.experience}</dd>
-          <dt>{wording.interest}</dt><dd>{values.answers?.interest}</dd>
-          <dt>{wording.salaryRange}</dt><dd>{values.answers?.salaryRange}</dd>
-          <dt>{copy.resumeLabel}</dt><dd>{file?.name}</dd>
-        </dl>
-        <label className="career-consent">
-          <input required type="checkbox" value="accepted" {...register("consent")} />
-          <span>{copy.consentLabel}</span>
-        </label>
-      </>}
-      {saved && <p role="status">{t.stored}</p>}
-      {(fileError || serverError) && <p role="alert" className="career-form-error">{fileError || serverError}</p>}
-      <div className="vac-actions">
-        {step > 0 && <button type="button" className="vac-tool" disabled={busy} onClick={() => move(step-1)}>{t.prev}</button>}
-        <button type="button" className="vac-tool" disabled={busy} onClick={store}>{saving ? "…" : t.draft}</button>
-        <button type="submit" className="vac-btn" disabled={busy}>
-          {isSubmitting ? wording.submitting : step === 4 ? copy.submitApplication : t.next}
-        </button>
-      </div>
-    </form>
-  );
+      </section>
+      <section><h3>{tr("Details","Maelezo","Détails")}</h3>
+        <div className={styles.grid}>
+          <label className={styles.wide}><span><b>* </b>{coverLabel}</span>
+            <textarea required rows={7} minLength={50} maxLength={2000} name="coverLetter" value={letter}
+              onChange={e=>{setLetter(e.target.value);setMessage("");}}/>
+            <small>{t.min} 50 · {letter.length} / 2000</small>
+          </label>
+          {salary.map(field)}
+        </div>
+      </section>
+    </> : <>
+      <dl className={"vac-review "+styles.review}>
+        {keys.filter(k=>profile[k]).map(k=><div key={k}><dt>{labels[k][language]}</dt><dd>{k==="employed"?options[profile[k] as keyof typeof options]:profile[k]==="Present"?present:profile[k]}</dd></div>)}
+        <div><dt>{resumeLabel}</dt><dd>{resume?.name}</dd></div>
+        {certificate && <div><dt>{certificateLabel}</dt><dd>{certificate.name}</dd></div>}
+        <div><dt>{coverLabel}</dt><dd>{letter}</dd></div>
+      </dl>
+      <label className="career-consent"><input required type="checkbox" value="accepted" name="consent"/><span>{copy.consentLabel}</span></label>
+    </>}
+    {error && <p role="alert" className="career-form-error">{error}</p>}
+    {message===t.stored && <p>{message}</p>}
+    <div className="vac-actions">
+      {review && <button type="button" className="vac-tool" disabled={busy} onClick={()=>showReview(false)}>{t.prev}</button>}
+      <button type="button" className="vac-tool" disabled={busy||reading} onClick={save}>{t.draft}</button>
+      <button type="submit" className="vac-btn" disabled={busy||reading}>{busy?"…":review?copy.submitApplication:t.steps[4]}</button>
+    </div>
+  </form>;
 }

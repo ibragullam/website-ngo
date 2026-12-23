@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import {cpSync,mkdirSync,readdirSync} from "node:fs";
 import { spawn } from "node:child_process";
@@ -63,6 +63,8 @@ cpSync("public/images/partners",join(qaRoot,"public/images/partners"),{recursive
 cpSync("public/hero-community.jpg",join(qaRoot,"public","hero-community.jpg"));
 cpSync("public/hand-in-hand-east-africa-logo.png",join(qaRoot,"public","hand-in-hand-east-africa-logo.png"));
 cpSync("package.json",join(qaRoot,"package.json"));
+const worker = "node_modules/pdfjs-dist/build/pdf.worker.min.mjs";
+cpSync(worker,join(qaRoot,worker));
 const server = spawn(process.execPath, [join(process.cwd(),"node_modules/next/dist/bin/next"),"start","-H","127.0.0.1","-p","3196"], {
   cwd:qaRoot,
   windowsHide: true,
@@ -191,7 +193,19 @@ try {
   form.set("jobId",jobId);
   form.set("coverLetter",detail);
   form.set("consent","accepted");
-  form.set("answers",JSON.stringify({interest:detail,experience:detail,salaryRange:"Negotiable"}));
+  const profile = {
+    firstName:"Sample", middleName:"", lastName:"Applicant", email:candidate,
+    phone:"+255 700 000 000", address:"Dar es Salaam, Tanzania", nationality:"Tanzanian",
+    birthCountry:"Tanzania", birthDate:"1990-01-01", education:"Community development degree",
+    employed:"yes", currentOrganisation:"Example", currentPosition:"Coordinator",
+    currentFrom:"2022-01-01",currentTo:"Present",leaving:"",moreEducation:"",
+    previousOrganisation:"Previous",previousPosition:"Officer",previousFrom:"2018-01-01",
+    previousTo:"2021-12-31",responsibilities:"",experience:"",expectedSalary:"TZS 2000000",
+    currentSalary:"TZS 1000000",benefits:"Health insurance",notice:"One month",
+  };
+  if(process.env.IMPORT_TESTS==="1") await (await import("./application-import.mjs")).testImport(base,user,profile);
+  form.set("profile",JSON.stringify(profile));
+  form.set("certificate",new Blob(["{\\rtf1 Certificate}"],{type:"application/rtf"}),"test.rtf");
   form.set("resume",new Blob(["%PDF-1.4\n%%EOF"],{type:"application/pdf"}),"test.pdf");
   const application = await call("/api/applications",user,form);
   assert.equal(application.status,201);
@@ -217,6 +231,11 @@ try {
   assert.ok((await report.text()).includes("Sample Applicant"));
   const resume = "/admin/recruitment/applications/"+appId+"/resume";
   assert.equal((await call(resume,staff)).status,200);
+  const certificate = resume+"?file=certificate";
+  assert.equal(await (await call(certificate,staff)).text(),"{\\rtf1 Certificate}");
+  assert.notEqual((await call(certificate,user)).status,200);
+  const review = await (await call(inboxPath+"/"+appId,staff)).text();
+  assert.ok(review.includes("Health insurance") && review.includes("Download professional certifications"));
   assert.notEqual((await call(resume,user)).status,200);
   console.log("Job, application, fallback, duplicate and private resume passed");
   await sql(`UPDATE "RecruitmentApplication" SET status='SCREENING',"updatedAt"=now()-interval '20 minutes' WHERE id=$1`,[appId]);

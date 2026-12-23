@@ -1,6 +1,8 @@
+﻿import { draftProfile } from "./profile";
 import { z } from "zod";
 
 export const draftSchema = z.object({
+  profile: draftProfile.optional(),
   coverLetter: z.string().max(2000),
   answers: z.object({
     interest: z.string().max(1000),

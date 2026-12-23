@@ -1,0 +1,68 @@
+.form {
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.5;
+}
+.form > p, .form section p, .grid small, .upload small {
+  font-size:.9rem;
+  font-weight:400;
+  color:var(--quiet);
+  margin-block:8px;
+}
+.form b, .form [role=alert] { color:var(--negative) }
+.form > section {
+  margin-top:28px;
+  border-top:1px solid var(--hairline);
+  padding-top:24px;
+}
+.form h3 {
+  font:750 1.4rem/1.25 var(--display);
+  margin-bottom:20px;
+  color:var(--ink);
+}
+.form h3::before {
+  content:"";
+  display:inline-block;
+  background:var(--brand-primary);
+  width:5px;
+  height:1em;
+  margin-right:10px;
+  vertical-align:-.1em;
+  border-radius:2px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:20px;
+}
+.grid label {display:grid;gap:7px;min-width:0;font-size:.94rem;font-weight:600}
+.grid small {margin:0;font-size:.83rem}
+.grid :is(input,select,textarea) {
+  width:100%;min-width:0;min-height:46px;padding:10px 12px;
+  font:400 1rem/1.45 var(--body-font);border:1px solid var(--field-border);
+  color:var(--ink);background:var(--paper);border-radius:8px;
+  scroll-margin-block:155px 55px;
+}
+.grid textarea {resize:vertical}
+.grid input:read-only {background:var(--tint)}
+.grid :is(input,select,textarea):focus-visible, .upload label:focus-within {
+  outline:3px solid var(--link);outline-offset:2px;
+}
+.wide {grid-column:1/-1}
+.upload {margin-block:18px;text-align:center}
+.upload label {
+  display:grid;justify-items:center;position:relative;gap:5px;cursor:pointer;
+  border:2px dashed var(--brand-primary);border-radius:12px;
+  background:color-mix(in srgb,var(--brand-primary) 8%,var(--paper));
+  padding:20px 12px;font-weight:650;
+}
+.upload label:hover {border-color:var(--link)}
+.upload svg, .upload button, .form [role=status] {color:var(--link)}
+.upload button {text-decoration:underline;margin-top:6px;font-size:.9rem}
+.upload input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.upload small {overflow-wrap:anywhere;max-width:100%;margin:0}
+.review {display:block;overflow-wrap:anywhere}
+.review div {padding-block:12px;border-bottom:1px solid var(--hairline)}
+.review dd {white-space:pre-wrap}
+@media(max-width:650px){.grid {grid-template-columns:minmax(0,1fr)}}

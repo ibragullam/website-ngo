@@ -1,4 +1,4 @@
-import { logFailure } from "@/lib/operational-log";
+﻿import { logFailure } from "@/lib/operational-log";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
@@ -31,22 +31,30 @@ export async function GET(
       id: parsedId.data,
       organizationId: principal.organizationId,
     },
-    select: { resumeObjectKey: true },
+    select: { resumeObjectKey: true, answers:true },
   });
   if (!application) return new Response(null, { status: 404 });
 
+  const certificate = new URL(request.url).searchParams.get("file") === "certificate";
+  const answers = application.answers;
+  const key = certificate
+    ? answers && typeof answers === "object" && !Array.isArray(answers) && answers.certificateKey
+    : application.resumeObjectKey;
+  if (typeof key !== "string") return new Response(null, {status:404});
   try {
-    const file = await readFile(getResumePath(application.resumeObjectKey));
-    const extension = path.extname(application.resumeObjectKey).toLowerCase();
+    const file = await readFile(getResumePath(key));
+    const extension = path.extname(key).toLowerCase();
     const contentTypes: Record<string, string> = {
       ".pdf": "application/pdf",
+      ".odt":"application/vnd.oasis.opendocument.text",
+      ".rtf":"application/rtf",
       ".doc": "application/msword",
       ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     };
     return new Response(file, {
       headers: {
         "Content-Type": contentTypes[extension] ?? "application/octet-stream",
-        "Content-Disposition": `attachment; filename="candidate-${parsedId.data}${extension}"`,
+        "Content-Disposition": `attachment; filename="${certificate ? "certificate" : "candidate"}-${parsedId.data}${extension}"`,
         "Content-Length": String(file.byteLength),
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
