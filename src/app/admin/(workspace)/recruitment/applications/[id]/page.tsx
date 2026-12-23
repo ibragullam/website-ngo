@@ -1,4 +1,4 @@
-﻿import { draftProfile, keys, labels } from "@/features/recruitment/profile";
+﻿import { storedProfile, keys, labels } from "@/features/recruitment/profile";
 import { ArrowLeft, Download, Mail, Phone } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -40,7 +40,7 @@ export default async function RecruitmentApplicationDetailPage({
   if (!application) notFound();
   const answers = application.answers;
   const details = answers && typeof answers === "object" && !Array.isArray(answers) ? answers : null;
-  const profile = draftProfile.safeParse(details?.profile).data;
+  const profile = storedProfile.safeParse(details?.profile).data;
   const hasCertificate = typeof details?.certificateKey === "string";
 
   return (

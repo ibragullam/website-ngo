@@ -39,13 +39,22 @@ export const multiline = new Set<Field>(["education","moreEducation","leaving","
 export const dates = new Set<Field>(["birthDate","currentFrom","currentTo","previousFrom","previousTo"]);
 export const limit = (key: Field) => multiline.has(key) ? 1000 : key === "email" ? 254 : key === "phone" ? 40 : key.endsWith("Name") ? 60 : 200;
 export const blankProfile = Object.fromEntries(keys.map(k => [k,""])) as Record<Field,string>;
-export const draftProfile = z.object(Object.fromEntries(keys.map(key => {
+export const currentJobFields = new Set<Field>(["currentOrganisation","currentPosition","currentFrom","currentTo","leaving"]);
+export function clearInactiveJob(profile: Record<Field,string>) {
+  if (profile.employed !== "no") return profile;
+  const next = {...profile};
+  for (const key of currentJobFields) next[key] = "";
+  return next;
+}
+export const storedProfile = z.object(Object.fromEntries(keys.map(key => {
   const value = z.string().trim().max(limit(key));
-  return [key, optional.has(key) ? value.default("") : value];
+  return [key, optional.has(key) || currentJobFields.has(key) ? value.default("") : value];
 })) as Record<Field,z.ZodString | z.ZodDefault<z.ZodString>>);
+export const draftProfile = storedProfile.transform(clearInactiveJob);
 export const profileSchema = draftProfile.superRefine((data,ctx) => {
   const fail = (key: Field) => ctx.addIssue({code:"custom",path:[key],message:labels[key][0]});
   for (const key of keys) {
+    if (data.employed === "no" && currentJobFields.has(key)) continue;
     if (!data[key]) {
       if (!optional.has(key)) fail(key);
       continue;
@@ -61,7 +70,7 @@ export const profileSchema = draftProfile.superRefine((data,ctx) => {
   if (!["","yes","no"].includes(data.employed)) fail("employed");
   if (data.currentFrom > data.currentTo) fail("currentTo");
   if (data.previousFrom && data.previousTo && data.previousFrom > data.previousTo) fail("previousTo");
-  if (data.birthDate >= data.currentFrom) fail("birthDate");
+  if (data.currentFrom && data.birthDate >= data.currentFrom) fail("birthDate");
   if (data.previousFrom && data.previousFrom <= data.birthDate) fail("previousFrom");
   if (data.previousTo && data.previousTo <= data.birthDate) fail("previousTo");
 });

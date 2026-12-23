@@ -113,6 +113,15 @@ export async function portalTests({
     ]) {
       await go(page, base + "/candidate/" + path);
       assert.ok(await page.locator(".cp-body").count(), path);
+      if (path === "profile") {
+        const employment = page.locator("select[name=employed]");
+        await employment.selectOption("no");
+        await page.locator("input[name=currentOrganisation]:disabled").waitFor();
+        assert.ok(await page.locator("textarea[name=leaving]").isDisabled());
+        assert.ok(await page.locator("input[name=previousOrganisation]").isEnabled());
+        await employment.selectOption("yes");
+        assert.equal(await page.locator("input[name=currentTo]").inputValue(), "Present");
+      }
     }
     assert.ok(await page.locator(".unread").count());
     await go(page, base + "/candidate/inbox/" + mid);

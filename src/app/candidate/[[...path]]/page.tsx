@@ -29,14 +29,10 @@ import {
 } from "@/features/portal/templates";
 import {
   blankProfile,
-  dates,
-  keys,
-  labels,
-  limit,
-  multiline,
 } from "@/features/recruitment/profile";
 import { emailNotificationsEnabled } from "@/lib/mailer";
 import { candidateAction, recover } from "../actions";
+import { ProfileFields } from "../profile-fields";
 import { Shell } from "../shell";
 import { Toggle } from "@/components/recruitment/career-tools";
 
@@ -745,33 +741,7 @@ export default async function Portal({
           <h2>Reusable application details</h2>
           <p>Changes apply to future applications only.</p>
           <div className="cp-fields">
-            {keys.map((k) => (
-              <label key={k}>
-                {labels[k][0]}
-                {k === "employed" ? (
-                  <select name={k} defaultValue={details[k]}>
-                    <option value="">—</option>
-                    <option value="yes">Yes</option>
-                    <option value="no">No</option>
-                  </select>
-                ) : multiline.has(k) ? (
-                  <textarea
-                    name={k}
-                    maxLength={limit(k)}
-                    defaultValue={details[k]}
-                  />
-                ) : (
-                  <input
-                    name={k}
-                    readOnly={k === "email"}
-                    required={k === "firstName" || k === "lastName"}
-                    type={dates.has(k) ? "date" : "text"}
-                    maxLength={limit(k)}
-                    defaultValue={details[k]}
-                  />
-                )}
-              </label>
-            ))}
+            <ProfileFields details={details} />
             <label>
               Preferred job title, location or department
               <input

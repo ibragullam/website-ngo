@@ -443,3 +443,5 @@
 .cp .cp-letter {line-height:1.8}
 .cp .cp-panel {overflow-wrap:anywhere}
 .cp .cp-panel details {padding-block:12px}
+
+.cp-fields :is(input, textarea):disabled { opacity: .55; cursor: not-allowed; }

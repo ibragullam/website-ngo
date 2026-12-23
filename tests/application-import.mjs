@@ -48,14 +48,22 @@ export async function testImport(base,user,profile) {
       await page.setViewportSize({width,height:850});
       assert.equal(await page.evaluate(()=>document.body.scrollWidth),width);
     }
+    await byName("employed").selectOption("no");
+    for (const key of ["currentOrganisation","currentPosition","currentFrom","currentTo","leaving"]) {
+      assert.ok(await byName(key).isDisabled());
+      assert.equal(await byName(key).evaluate(el=>el.required),false);
+    }
+    assert.ok(await byName("previousOrganisation").isEnabled());
     await byName("employed").selectOption("yes");
     assert.equal(await byName("currentTo").inputValue(),"Present");
     for (const [k,v] of Object.entries(profile)) {
       if(v && k!=="employed" && k!=="currentTo") await byName(k).fill(v);
     }
+    await byName("employed").selectOption("no");
     await byName("coverLetter").fill("I am applying for the advertised community development position.");
     await page.locator(".vac-wizard button[type=submit]").click();
     await byName("consent").waitFor();
+    assert.equal(await page.locator(".vac-review").getByText("Current organisation").count(),0);
     assert.ok(await page.locator(".vac-review").getByText("Health insurance").isVisible());
     console.log("Application review and responsive layout passed");
   } finally {await browser.close();}

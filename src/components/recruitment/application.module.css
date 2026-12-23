@@ -66,3 +66,5 @@
 .review div {padding-block:12px;border-bottom:1px solid var(--hairline)}
 .review dd {white-space:pre-wrap}
 @media(max-width:650px){.grid {grid-template-columns:minmax(0,1fr)}}
+
+.form :is(input, textarea):disabled { opacity: .55; cursor: not-allowed; }

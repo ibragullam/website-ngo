@@ -143,12 +143,17 @@ test("candidate applications require a complete profile and a valid job UUID", (
     }
     const omitted = {...valid.data.profile,...Object.fromEntries(Object.keys(noHistory).map(k=>[k,undefined]))};
     assert.ok(candidateApplicationSchema.safeParse({...valid.data,profile:omitted}).success);
-    for (const change of [{nationality:" "},{birthDate:"2020-02-31"},{employed:"no"},
+    for (const change of [{nationality:" "},{birthDate:"2020-02-31"},{employed:"",currentOrganisation:""},
       {previousTo:"2015-01-01"},{previousFrom:"",previousTo:"1980-01-01"},
       {previousFrom:"2020-02-31"},{currentPosition:""},{expectedSalary:""},{email:"wrong"},{notice:""}]) {
       assert.equal(candidateApplicationSchema.safeParse({...valid.data,profile:{...valid.data.profile,...change}}).success,false);
     }
-    assert.ok(candidateApplicationSchema.safeParse({...valid.data,profile:{...valid.data.profile,employed:"no",currentTo:"2024-02-29"}}).success);
+    for (const value of [undefined, "stale"]) {
+      const fields = ["currentOrganisation","currentPosition","currentFrom","currentTo","leaving"] as const;
+      const profile = {...valid.data.profile,employed:"no",...Object.fromEntries(fields.map(k=>[k,value]))};
+      const parsed = candidateApplicationSchema.parse({...valid.data,profile});
+      for (const key of fields) assert.equal(parsed.profile?.[key],"");
+    }
   }
 
   assert.equal(

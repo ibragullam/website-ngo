@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { UploadCloud } from "lucide-react";
-import { blankProfile, dates, formats, keys, labels, limit, maxUpload, multiline, optional, profileSchema, screeningAnswers, type Field, type Profile } from "@/features/recruitment/profile";
+import { blankProfile, currentJobFields, clearInactiveJob, dates, formats, keys, labels, limit, maxUpload, multiline, optional, profileSchema, screeningAnswers, type Field, type Profile } from "@/features/recruitment/profile";
 import styles from "./application.module.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -97,7 +97,7 @@ export function PublicApplicationForm({
   const language = locale === "sw" ? 1 : locale === "fr" ? 2 : 0;
   const tr = (en:string,sw:string,fr:string) => [en,sw,fr][language];
   const names = candidate.fullName.trim().split(/\s+/);
-  const [profile,setProfile] = useState<Profile>(()=> draft?.profile ?? {
+  const [profile,setProfile] = useState<Profile>(()=> draft?.profile ? clearInactiveJob(draft.profile) : {
     ...blankProfile, firstName:names[0], lastName:names.length>1 ? names.at(-1)! : "",
     middleName:names.slice(1,-1).join(" "),email:candidate.email,phone:candidate.phone ?? "",
     experience:draft?.answers.experience ?? "",expectedSalary:draft?.answers.salaryRange ?? "",
@@ -127,7 +127,7 @@ export function PublicApplicationForm({
   const options = {"":"—",yes:tr("Yes","Ndiyo","Oui"),no:tr("No","Hapana","Non")};
 
   function update(key:Field,value:string) {
-    setProfile(old=>({...old,[key]:value,...(key==="employed" ? {
+    setProfile(old=>clearInactiveJob({...old,[key]:value,...(key==="employed" ? {
       currentTo:value==="yes" ? "Present" : old.currentTo==="Present" ? "" : old.currentTo,
     } : {})}));
     setMessage(""); setError("");
@@ -151,11 +151,11 @@ export function PublicApplicationForm({
       const {readResume} = await import("@/features/recruitment/resume-reader");
       const found = await readResume(file);
       if (id!==version.current) return;
-      const available = keys.filter(k=>found[k] && !profile[k] && found[k]!.length<=limit(k));
+      const available = keys.filter(k=>!(profile.employed==="no" && currentJobFields.has(k)) && found[k] && !profile[k] && found[k]!.length<=limit(k));
       setProfile(old=>{
         const next = {...old};
         for(const key of available) if(!old[key]) next[key]=found[key]!;
-        return next;
+        return clearInactiveJob(next);
       });
       setMessage(available.length ? tr("Review the imported fields","Hakiki taarifa zilizoingizwa","Vérifiez les champs importés")+" · "+available.map(k=>labels[k][language]).join(", ") : fallback);
     } catch { if(id===version.current) setMessage(fallback); }
@@ -180,15 +180,15 @@ export function PublicApplicationForm({
   }
 
   function field(key:Field) {
-    const required = !optional.has(key);
+    const disabled = profile.employed==="no" && currentJobFields.has(key);
+    const required = !disabled && !optional.has(key);
     const current = key==="currentTo" && profile.employed==="yes";
-    const props = {name:key, required, value:profile[key],maxLength:limit(key),
+    const props = {name:key, disabled, required, value:profile[key],maxLength:limit(key),
       onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>)=>update(key,e.target.value)};
     const hint = key==="phone" ? tr("The hiring team may use this number to contact you about this job.","Timu ya ajira inaweza kukupigia kuhusu kazi hii.","Le service de recrutement pourra vous contacter à ce numéro.") :
-      key==="address" ? tr("Include your city, region and country.","Weka mji, mkoa na nchi.","Indiquez votre ville, région et pays.") :
-      key==="currentOrganisation" ? tr("If not employed, enter your most recent position.","Kama hujaajiriwa, andika kazi ya mwisho.","Sans emploi, indiquez votre dernier poste.") : "";
+      key==="address" ? tr("Include your city, region and country.","Weka mji, mkoa na nchi.","Indiquez votre ville, région et pays.") : "";
     return <label key={key} className={multiline.has(key)||key==="address"||key==="employed" ? styles.wide : undefined}>
-      <span>{required && <b>* </b>}{labels[key][language]} {!required && <small>({optionalText})</small>}</span>
+      <span>{required && <b>* </b>}{labels[key][language]} {!disabled && !required && <small>({optionalText})</small>}</span>
       {key==="employed" ? <select name={key} value={profile[key]} onChange={props.onChange}>{Object.entries(options).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select> :
         multiline.has(key) ? <textarea {...props} rows={3}/> :
         current ? <input name={key} readOnly value={present}/> :
