@@ -134,8 +134,18 @@ test("candidate applications require a complete profile and a valid job UUID", (
   });
   assert.equal(valid.success, true);
   if (valid.success) {
+    const noHistory = {
+      previousOrganisation:"", previousPosition:"", previousFrom:"", previousTo:"", responsibilities:"",
+    };
+    for (const history of [noHistory, {...noHistory,previousFrom:"2018-01-01"},
+      {...noHistory,previousTo:"2021-12-31"}, {...noHistory,previousPosition:"Officer"}]) {
+      assert.ok(candidateApplicationSchema.safeParse({...valid.data,profile:{...valid.data.profile,...history}}).success);
+    }
+    const omitted = {...valid.data.profile,...Object.fromEntries(Object.keys(noHistory).map(k=>[k,undefined]))};
+    assert.ok(candidateApplicationSchema.safeParse({...valid.data,profile:omitted}).success);
     for (const change of [{nationality:" "},{birthDate:"2020-02-31"},{employed:"no"},
-      {previousTo:"2015-01-01"},{expectedSalary:""},{email:"wrong"},{notice:""}]) {
+      {previousTo:"2015-01-01"},{previousFrom:"",previousTo:"1980-01-01"},
+      {previousFrom:"2020-02-31"},{currentPosition:""},{expectedSalary:""},{email:"wrong"},{notice:""}]) {
       assert.equal(candidateApplicationSchema.safeParse({...valid.data,profile:{...valid.data.profile,...change}}).success,false);
     }
     assert.ok(candidateApplicationSchema.safeParse({...valid.data,profile:{...valid.data.profile,employed:"no",currentTo:"2024-02-29"}}).success);

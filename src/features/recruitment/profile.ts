@@ -31,16 +31,25 @@ export const labels = {
 } as const;
 export type Field = keyof typeof labels;
 export const keys = Object.keys(labels) as Field[];
-export const optional = new Set<Field>(["middleName","employed","leaving","moreEducation","responsibilities","experience"]);
+export const optional = new Set<Field>([
+  "middleName","employed","leaving","moreEducation","experience",
+  "previousOrganisation","previousPosition","previousFrom","previousTo","responsibilities",
+]);
 export const multiline = new Set<Field>(["education","moreEducation","leaving","responsibilities","experience","benefits"]);
 export const dates = new Set<Field>(["birthDate","currentFrom","currentTo","previousFrom","previousTo"]);
 export const limit = (key: Field) => multiline.has(key) ? 1000 : key === "email" ? 254 : key === "phone" ? 40 : key.endsWith("Name") ? 60 : 200;
 export const blankProfile = Object.fromEntries(keys.map(k => [k,""])) as Record<Field,string>;
-export const draftProfile = z.object(Object.fromEntries(keys.map(key => [key,z.string().trim().max(limit(key))])) as Record<Field,z.ZodString>);
+export const draftProfile = z.object(Object.fromEntries(keys.map(key => {
+  const value = z.string().trim().max(limit(key));
+  return [key, optional.has(key) ? value.default("") : value];
+})) as Record<Field,z.ZodString | z.ZodDefault<z.ZodString>>);
 export const profileSchema = draftProfile.superRefine((data,ctx) => {
   const fail = (key: Field) => ctx.addIssue({code:"custom",path:[key],message:labels[key][0]});
   for (const key of keys) {
-    if (!optional.has(key) && !data[key]) fail(key);
+    if (!data[key]) {
+      if (!optional.has(key)) fail(key);
+      continue;
+    }
     if (dates.has(key)) {
       if (key === "currentTo" && data.employed === "yes") {
         if (data[key] !== "Present") fail(key);
@@ -51,8 +60,10 @@ export const profileSchema = draftProfile.superRefine((data,ctx) => {
   if (!/^\+?[\d ().-]+$/.test(data.phone) || data.phone.replace(/\D/g,"").length < 7) fail("phone");
   if (!["","yes","no"].includes(data.employed)) fail("employed");
   if (data.currentFrom > data.currentTo) fail("currentTo");
-  if (data.previousFrom > data.previousTo) fail("previousTo");
-  if (data.birthDate >= data.currentFrom || data.birthDate >= data.previousFrom) fail("birthDate");
+  if (data.previousFrom && data.previousTo && data.previousFrom > data.previousTo) fail("previousTo");
+  if (data.birthDate >= data.currentFrom) fail("birthDate");
+  if (data.previousFrom && data.previousFrom <= data.birthDate) fail("previousFrom");
+  if (data.previousTo && data.previousTo <= data.birthDate) fail("previousTo");
 });
 export type Profile = z.infer<typeof profileSchema>;
 export const formats = ".pdf,.doc,.docx,.odt,.rtf";
