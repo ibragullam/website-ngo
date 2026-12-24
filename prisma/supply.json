@@ -1,0 +1,158 @@
+[
+  {
+    "code": "HIH/01/2027",
+    "source": "Supply of general stationery",
+    "position": 1,
+    "group": "Office Supplies & Equipment"
+  },
+  {
+    "code": "HIH/02/2027",
+    "source": "Supply of ICT-related items, including computers, laptops, printers and accessories",
+    "position": 2,
+    "group": "ICT & Technology"
+  },
+  {
+    "code": "HIH/03/2027",
+    "source": "Supply of office furniture, office equipment, repairs and fittings",
+    "position": 3,
+    "group": "Office Supplies & Equipment"
+  },
+  {
+    "code": "HIH/04/2027",
+    "source": "Supply and maintenance of fire extinguishers",
+    "position": 4,
+    "group": "Facilities, Health & Safety"
+  },
+  {
+    "code": "HIH/05/2027",
+    "source": "Agro-input supplies, including tools, chemicals, seedlings, fertilizer and chicks",
+    "position": 5,
+    "group": "Agriculture & Livestock"
+  },
+  {
+    "code": "HIH/06/2027",
+    "source": "Provision of courier and delivery services",
+    "position": 6,
+    "group": "Transport, Logistics & Fleet"
+  },
+  {
+    "code": "HIH/07/2027",
+    "source": "Repair and maintenance of ICT-related equipment, including laptops, accessories and printers",
+    "position": 7,
+    "group": "ICT & Technology"
+  },
+  {
+    "code": "HIH/08/2027",
+    "source": "Provision of office cleaning and fumigation services",
+    "position": 8,
+    "group": "Facilities, Health & Safety"
+  },
+  {
+    "code": "HIH/09/2027",
+    "source": "Provision of general insurance brokerage services, including all-risk, motor vehicles, motorcycles,",
+    "position": 9,
+    "group": "Insurance & Risk Management"
+  },
+  {
+    "code": "HIH/010/2027",
+    "source": "Provision of staff medical insurance brokerage services",
+    "position": 10,
+    "group": "Insurance & Risk Management"
+  },
+  {
+    "code": "HIH/011/2027",
+    "source": "Provision of staff insurance brokerage services, including WIBA and EGL",
+    "position": 11,
+    "group": "Insurance & Risk Management"
+  },
+  {
+    "code": "HIH/012/2027",
+    "source": "Provision of microinsurance, credit life, agricultural and MSME insurance brokerage services",
+    "position": 12,
+    "group": "Insurance & Risk Management"
+  },
+  {
+    "code": "HIH/013/2027",
+    "source": "Repair and maintenance of motor vehicles",
+    "position": 13,
+    "group": "Transport, Logistics & Fleet"
+  },
+  {
+    "code": "HIH/014/2027",
+    "source": "Repair and maintenance of motorcycles",
+    "position": 14,
+    "group": "Transport, Logistics & Fleet"
+  },
+  {
+    "code": "HIH/015/2027",
+    "source": "Provision of motor alarms and tracking services",
+    "position": 15,
+    "group": "Transport, Logistics & Fleet"
+  },
+  {
+    "code": "HIH/016/2027",
+    "source": "Provision of promotional materials and branded items",
+    "position": 16,
+    "group": "Communications & Branding"
+  },
+  {
+    "code": "HIH/017/2027",
+    "source": "Provision of accommodation and conference facilities",
+    "position": 17,
+    "group": "Hospitality & Events"
+  },
+  {
+    "code": "HIH/018/2027",
+    "source": "Provision of professional videography and photography services, including documentaries, short",
+    "position": 18,
+    "group": "Communications & Branding"
+  },
+  {
+    "code": "HIH/019/2027",
+    "source": "Provision of vehicle hire and taxi services",
+    "position": 19,
+    "group": "Transport, Logistics & Fleet"
+  },
+  {
+    "code": "HIH/020/2027",
+    "source": "Provision of legal services",
+    "position": 20,
+    "group": "Professional & Consultancy Services"
+  },
+  {
+    "code": "HIH/021/2027",
+    "source": "Provision of audit services",
+    "position": 21,
+    "group": "Professional & Consultancy Services"
+  },
+  {
+    "code": "HIH/022/2027",
+    "source": "Provision of gender training",
+    "position": 22,
+    "group": "Professional & Consultancy Services"
+  },
+  {
+    "code": "HIH/023/2027",
+    "source": "Provision of poultry training",
+    "position": 23,
+    "group": "Agriculture & Livestock"
+  },
+  {
+    "code": "HIH/024/2027",
+    "source": "Provision of dairy cattle training",
+    "position": 24,
+    "group": "Agriculture & Livestock"
+  },
+  {
+    "code": "HIH/025/2027",
+    "source": "Provision of event management and catering services",
+    "position": 25,
+    "group": "Hospitality & Events"
+  },
+  {
+    "code": "HIH/026/2027",
+    "source": "Supply of branded drinking water",
+    "position": 26,
+    "group": "Office Supplies & Equipment"
+  }
+]

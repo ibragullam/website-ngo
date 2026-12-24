@@ -31,7 +31,7 @@ async function check(req:NextRequest){
     const target=new URL(process.env.SITE_URL!);target.search=req.nextUrl.search;target.pathname="/"+lang+"/work-with-us/procurement";target.searchParams.set("category",path.endsWith("tenders")?"Tender":"Consultancy");return NextResponse.redirect(target,308);
   }
   if(path.startsWith("work-with-us/procurement/")){
-    const slug=parts[2];if(parts.length!==3||!validSlug(slug))return missing(lang);
+    const slug=parts[2];if(parts.length===3&&["categories","prequalification","archive","awards"].includes(slug))return NextResponse.next();if(parts.length!==3||!validSlug(slug))return missing(lang);
     const {notices}=await import("@/features/procurement/data");
     return (await notices(lang,localPreview(req.headers.get("host")),Date.now(),slug)).length?NextResponse.next():missing(lang);
   }
@@ -78,7 +78,7 @@ export async function proxy(req:NextRequest){
   }
   const response=await check(req);
   response.headers.set("X-Request-ID",correlation);
-  if(/^\/(?:admin|dashboard|candidate)(?:\/|$)/.test(req.nextUrl.pathname)) response.headers.set("Cache-Control","private, no-store");
+  if(/^\/(?:admin|dashboard|candidate|supplier-portal)(?:\/|$)/.test(req.nextUrl.pathname)) response.headers.set("Cache-Control","private, no-store");
   if(hosted(process.env)) response.headers.set("Strict-Transport-Security","max-age=31536000");
   if(process.env.APP_ENV==="staging") response.headers.set("X-Robots-Tag","noindex, nofollow");
   if(localPreview(req.headers.get("host"))){

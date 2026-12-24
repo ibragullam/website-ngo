@@ -28,6 +28,7 @@ export async function publicRoutes(locale: Locale) {
   for (const row of rows) {
     if (validPageSlug(row.slug)) paths.set(pagePath(row.slug),{label:row.title,lastModified:row.updatedAt});
   }
+  for(const tab of ["categories","prequalification","archive","awards"])paths.set("work-with-us/procurement/"+tab,{label:tab});
   for (const notice of procurement) {
     if (!notice.legacy) paths.set("work-with-us/procurement/"+notice.slug,{label:notice.title,lastModified:new Date(notice.publish)});
   }

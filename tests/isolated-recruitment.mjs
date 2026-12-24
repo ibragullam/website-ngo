@@ -69,7 +69,7 @@ cpSync(worker,join(qaRoot,worker));
 const server = spawn(process.execPath, [join(process.cwd(),"node_modules/next/dist/bin/next"),"start","-H","127.0.0.1","-p","3196"], {
   cwd:qaRoot,
   windowsHide: true,
-  env: { ...process.env, APP_ENV: "test", NGO_DEMO: "false", DATABASE_URL: url.href, AUTH_URL: base, SITE_URL: base,
+  env: { ...process.env, APP_ENV: process.env.SUPPLY_TESTS==="1"?"development":"test", NGO_DEMO: String(process.env.SUPPLY_TESTS==="1"), DATABASE_URL: url.href, AUTH_URL: base, SITE_URL: base,
     AUTH_SECRET: secret, JOB_ALERT_SECRET: secret, ADMIN_SECRET: "", SCREENING_RECOVERY_SECRET: password,
     RECRUITMENT_ORGANIZATION_SLUG: org, RECRUITMENT_UPLOAD_DIR: join(tmpdir(), "ngo-test-" + id),
     EMAIL_NOTIFICATIONS_ENABLED: "true", SMTP_HOST: "127.0.0.1", SMTP_PORT: String(smtp.address().port),
@@ -89,7 +89,7 @@ async function login(provider, fields) {
     new URLSearchParams({ csrfToken, password, ...fields }));
   const cookie = cookies(signed);
   const session = await (await call("/api/auth/session", cookie)).json();
-  assert.equal(session?.user?.role, provider === "candidate" ? "candidate" : "admin");
+  assert.equal(session?.user?.role, provider === "credentials" ? "admin" : provider);
   return cookie;
 }
 try {
@@ -118,6 +118,7 @@ try {
   assert.equal((await json("/api/auth/register","",{fullName:"Sample Applicant",email:candidate,password})).status,201);
   const staff = await login("credentials",{identifier:email});
   const user = await login("candidate",{email:candidate});
+  if(process.env.SUPPLY_TESTS==="1"){assert.equal(await (await call("/sitemap.xml")).text().then(xml=>xml.includes("<url>")),false);await (await import("./supply.mjs")).run({base,staff,sql,org,qaRoot,password,call,login});}else{
   for(const [cookie,destination] of [["","/admin/login?callbackUrl=%2Fadmin"],[staff,"/admin/dashboard"],[user,"/admin/unauthorized"]]){
     const response=await call("/staff-hub?callbackUrl=https://example.invalid",cookie);
     assert.equal(response.status,307);
@@ -306,6 +307,7 @@ try {
   }
   if(process.env.LOAD_TESTS==="1")await (await import("./isolated-load.mjs")).measure({base,staff,sql});
   if(process.env.UI_TESTS==="1") await (await import("./portal-layouts.mjs")).auditPortals({base,staff,user,appId,jobId});
+  }
 } finally {
   server.kill();
   smtp.close();

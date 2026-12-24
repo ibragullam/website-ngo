@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {mkdir} from "node:fs/promises";
 export async function auditConsole({base,staff,user,reviewer}){
  assert.equal(base,"http://localhost:3196");
- const browser=await chromium.launch();
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||undefined});
  try{
  const auth=async token=>{
  const ctx=await browser.newContext({reducedMotion:"reduce"});
@@ -14,7 +14,7 @@ export async function auditConsole({base,staff,user,reviewer}){
  p.setDefaultTimeout(12000);
  const errors=[];
  p.on("pageerror",e=>errors.push(e.message.slice(0,120)));
- await mkdir("docs/testing/console",{recursive:true});
+ await mkdir(".private/testing/console",{recursive:true});
  for(const path of ["admin","admin/cms/library","admin/cms/studio","admin/cms/pages/new?kind=project","admin/cms/media"]){
  await p.goto(base+"/"+path);
  await p.locator("#staff-content h1").first().waitFor();
@@ -23,7 +23,7 @@ export async function auditConsole({base,staff,user,reviewer}){
  await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(350);
  const overflow=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
  if(overflow>1)console.log(path,await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(x=>x.getBoundingClientRect().right>innerWidth).slice(0,6).map(x=>[x.nodeName,x.className,x.getBoundingClientRect().width])));assert.ok(overflow<=1,path+" overflow "+overflow+" @"+width);
- if(path==="admin"||path.endsWith("studio"))await p.screenshot({path:"docs/testing/console/"+path.split("/").pop()+"-"+width+".jpg"});
+ if(path==="admin"||path.endsWith("studio"))await p.screenshot({path:".private/testing/console/"+path.split("/").pop()+"-"+width+".jpg"});
  }}
  console.log("Console access and ten viewport checks passed");
  const click=async name=>p.getByRole("button",{name,exact:true}).first().click();
@@ -52,16 +52,16 @@ export async function auditConsole({base,staff,user,reviewer}){
  await p.waitForFunction(()=>document.querySelector("[name=title]")?.value==="Console test page");
  assert.equal((await fetch(base+"/en/"+slug)).status,404);
  await p.goto(edit);
- await p.locator("[name=status]").selectOption("REVIEW");await click("Save changes");await p.getByText("Awaiting review").waitFor();
+ await p.locator("[name=status]").selectOption("REVIEW");await click("Save changes");await p.getByText("Awaiting review",{exact:true}).waitFor();
  assert.equal(await p.getByRole("button",{name:"Approve and publish"}).count(),0);
  const review=await auth(reviewer);await review.goto(edit);await review.getByRole("button",{name:"Approve and publish"}).click();
- await review.getByText("Awaiting review").waitFor({state:"hidden"});assert.equal((await fetch(base+"/en/"+slug)).status,200);
+ await review.getByText("Awaiting review",{exact:true}).waitFor({state:"hidden"});assert.equal((await fetch(base+"/en/"+slug)).status,200);
  await p.goto(edit);
  await p.locator("[name=publishAt]").fill("2099-02-12T13:45");
- await p.locator("[name=status]").selectOption("REVIEW");await click("Save changes");await p.getByText("Awaiting review").waitFor();
+ await p.locator("[name=status]").selectOption("REVIEW");await click("Save changes");await p.getByText("Awaiting review",{exact:true}).waitFor();
  await review.goto(edit);
  await review.getByRole("button",{name:"Approve and publish"}).click();
- await review.getByText("Awaiting review").waitFor({state:"hidden"});
+ await review.getByText("Awaiting review",{exact:true}).waitFor({state:"hidden"});
  await review.goto(edit);
  assert.equal(await review.locator("[name=publishAt]").inputValue(),"2099-02-12T13:45");
  assert.equal((await fetch(base+"/en/"+slug)).status,404);

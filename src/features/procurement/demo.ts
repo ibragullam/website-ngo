@@ -6,7 +6,7 @@ const samples=[
  ["Consultancy","Baseline assessment consultancy","Design a household survey, pilot the questionnaire and submit anonymized baseline tables."],
  ["RFP","Website and digital platform development","Deliver accessible page templates, a migration plan and administrator training."],
  ["RFQ","Field learning materials","Quote for 300 bound workbooks and 12 sets of facilitator cards."],
- ["EOI","Supplier prequalification for professional services","Describe team capacity and provide evidence of two similar assignments."],
+ ["Supplier Prequalification","Supplier prequalification for professional services","Describe team capacity and provide evidence of two similar assignments."],
  ["Tender","Provision of internet connectivity services","Connect three sites with a managed link and provide a service-level agreement."],
  ["Consultancy","Endline project evaluation","Evaluate delivery against the baseline and document lessons for future programming."],
  ["RFQ","Workshop interpretation","Provide bilingual interpretation and headsets for four events."],
@@ -29,7 +29,7 @@ export function fixtures(locale:Locale,now:number):Notice[]{
  const decision=({12:"Cancelled",13:"Closed",14:"Under review",15:"Archived",16:"Archived",18:"Awarded"} as Record<number,string>)[i]||"";
  const slug="demo-"+String(i+1).padStart(3,"0");
  const labels=fields[category]||common;
- return {...blank(),id:slug,locale,slug,category,title,summary,ref:"DEMO-2026-"+String(i+1).padStart(3,"0"),
+ return {...blank(),codes:["HIH/0"+(i+1)+"/2027"],year:"2027",id:slug,locale,slug,category,title,summary,ref:"DEMO-2026-"+String(i+1).padStart(3,"0"),
  demo:true,featured:i<3,location:["Arusha","Dodoma","Dar es Salaam","Mwanza"][i%4],publish:date(-23-i,9),open:date(i===17?2:-20-i,9),close:date(decision?-6:i<2?i+1:6+i),decision,
  content:summary+" This fictional exercise illustrates how to compare technical quality, delivery capacity and total cost.",
  sections:[{label:labels[1],text:summary},{label:"Eligibility requirements",text:"Relevant registration, two recent references and a signed conflict-of-interest declaration."},{label:"Evaluation criteria",text:"Technical quality 60%, delivery plan 15%, total cost 25%."}],

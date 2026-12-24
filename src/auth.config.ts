@@ -24,7 +24,7 @@ export const authConfig = {
         session.user.sessionVersion = typeof token.sessionVersion==="number"?token.sessionVersion:0;
       }
       session.user.role =
-        token.role === "candidate" || token.role === "admin" ? token.role : "unknown";
+        token.role==="supplier" || token.role === "candidate" || token.role === "admin" ? token.role : "unknown";
       return session;
     },
   },

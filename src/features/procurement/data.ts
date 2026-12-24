@@ -31,7 +31,7 @@ export async function notices(lang:Locale,demo:boolean,now:number,slug?:string){
  const records=await prisma.cmsSetting.findMany({where:{organizationId,key:{startsWith:"proc-item:"},AND:[{value:{path:["live","locale"],equals:lang}},{value:{path:["live","publish"],lte:new Date(now).toISOString()}},...(slug?[{value:{path:["live","slug"],equals:slug}}]:[])]},select:{value:true}});
  const live=records.flatMap(r=>{
  const n=(r.value as unknown as RecordState).live;
- return n&&n.locale===lang&&Date.parse(n.publish)<=now&&(!slug||n.slug===slug)?[n]:[];
+ return n&&!n.demo&&n.locale===lang&&Date.parse(n.publish)<=now&&(!slug||n.slug===slug)?[n]:[];
  });
  if(slug)return live;
  const old=await prisma.cmsPage.findMany({where:{organizationId,locale:lang,deletedAt:null,status:"PUBLISHED",publishedAt:{lte:new Date(now)},OR:[{slug:{startsWith:"tender-"}},{slug:{startsWith:"consultancy-"}}]},select:{slug:true,title:true,seoDescription:true,content:true,publishedAt:true}});

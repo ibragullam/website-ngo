@@ -1,0 +1,1 @@
+export default function Loading(){return <div role="status" className="desk"><p>Loading procurement records…</p><div className="tiles">{[1,2,3,4].map(i=><div key={i} className="sheet stat" style={{height:120,background:"var(--soft)"}}/>)}</div></div>}

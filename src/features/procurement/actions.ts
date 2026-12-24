@@ -1,4 +1,5 @@
 "use server";
+import {notify} from "./supply";
 import { parseMinute } from "@/lib/publishing-time";
 import {randomUUID} from "node:crypto";
 import {z} from "zod";
@@ -19,7 +20,7 @@ function date(v:string){
  return t.toISOString()
 }
 const word=z.string().trim().min(1).max(150);
-const input=z.object({title:word,slug:z.string().max(120).refine(validSlug),ref:word.regex(/^[a-z0-9][a-z0-9 ./_-]*$/i),locale:z.enum(["en","fr","sw"]),category:word,
+const input=z.object({title:word,slug:z.string().max(120).refine(v=>validSlug(v)&&!["categories","awards","archive","prequalification"].includes(v)),ref:word.regex(/^[a-z0-9][a-z0-9 ./_-]*$/i),locale:z.enum(["en","fr","sw"]),category:word,
  summary:z.string().max(550),content:z.string().max(50000),location:z.string().max(160),publish:z.string(),open:z.string(),close:z.string(),method:z.enum(methods),
  destination:z.string().max(450),instructions:z.string().max(5000),clarification:z.string().max(2000),seoTitle:z.string().max(160),seoDescription:z.string().max(300)});
 const permissions:Record<string,string>={save:"edit",submit:"edit",duplicate:"create",review:"review",approve:"approve",publish:"publish",withdraw:"publish",restore:"edit",archive:"publish",cancel:"publish",award:"award",extend:"extend",clarify:"publish",assess:"review",return:"review",revision:"edit"};
@@ -48,7 +49,11 @@ export async function changeNotice(_:string,f:FormData){
  const raw=Object.fromEntries(Object.keys(input.shape).map(k=>[k,value(f,k)]));
  const result=input.safeParse(raw);
  if(!result.success)return "Check "+result.error.issues[0].path.join(".")+" and use a lowercase hyphenated slug.";
- const v=result.data;
+ const codes=[...new Set(f.getAll("codes").map(String))];
+ if(codes.length!==await tx.supplyCategory.count({where:{org:organizationId,active:true,code:{in:codes}}}))return "Choose active categories.";
+ const year=value(f,"year");
+ if(year&&!/^\d{4}$/.test(year))return "Invalid year";
+ const v={...result.data,codes,year,department:value(f,"department").slice(0,120)};
  if(!config.categories.includes(v.category)&&(!old||v.category!==n.category))return "Select an enabled category.";
  if(/^demo/i.test(v.ref)||/^demo-/.test(v.slug))return "DEMO identifiers are reserved.";
  if(!await validBlocks(v.content,organizationId))return "Invalid content or media.";
@@ -86,6 +91,9 @@ export async function changeNotice(_:string,f:FormData){
  stage=op==="review"?"Reviewed":"Approved";
  }else if(op==="return"){if(!["Approved","Reviewed","Pending review"].includes(stage))return "Not in review.";stage="Draft"}
  else if(op==="publish"){
+ if(n.demo)return "Fictional training records cannot be published.";
+ if(n.category==="Supplier Prequalification"&&(n.year==="2027"||n.codes?.some(c=>c.endsWith("/2027"))))return "2027 publication is locked pending organizational approval.";
+ if(n.category==="Supplier Prequalification"&&(!n.codes?.length||!n.close||!n.docs.length||!n.instructions||!n.sections.some(x=>/eligib/i.test(x.label)&&x.text)))return "Provide categories, dates, instructions, documents and eligibility criteria.";
  if(stage!=="Approved")return "Approval is required.";
  if(n.category==="Procurement Award Notice")n={...n,decision:"Awarded"};
  if(live&&!note)return "Describe the public amendment.";
@@ -121,6 +129,10 @@ export async function changeNotice(_:string,f:FormData){
  const all=await tx.cmsSetting.findMany({where:{organizationId,key:{startsWith:"proc-item:"}},select:{key:true,value:true}});
  if(all.some(r=>{const d=(r.value as unknown as RecordState).draft;return d.id!==key&&d.locale===n.locale&&(d.ref.toLowerCase()===n.ref.toLowerCase()||d.slug===n.slug)}))return "Reference or slug already in use for this language.";
  const record={draft:n,live,editor,stage,locked:!!live||(!fresh&&!!old?.locked),version:fresh?1:(old?.version||0)+1};
+ if(["extend","clarify"].includes(op)){
+ const cases=await tx.supplyCase.findMany({where:{notice:key,supplier:{org:organizationId}}});
+ for(const c of cases)await notify(tx,organizationId,c.supplierId,c.id+":amend:"+record.version,"Amendment",{title:n.title,reference:n.ref},c.id)
+ }
  const data=JSON.parse(JSON.stringify(record));
  await tx.cmsSetting.upsert({where:keyOf(organizationId,"proc-item:"+key),create:{organizationId,key:"proc-item:"+key,value:data},update:{value:data}});
  await tx.cmsSetting.create({data:{organizationId,key:"proc-history:"+key+":"+record.version,value:{...data,action:op,by:p.userId,reason:note}}});

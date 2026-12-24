@@ -6,9 +6,10 @@ import {MarkdownContent} from "@/components/cms/markdown-content";
 import {changeNotice,configure} from "./actions";
 import {admin,methods,fields,common,toLocal,blank,type Notice,type Attachment,type RecordState,type Config} from "./model";
 
-export function Editor({record,config,access,user,resources}:{record?:RecordState;config:Config;access:string[];user:string;resources:Attachment[]}){
+export function Editor({register,record,config,access,user,resources}:{register:string[];record?:RecordState;config:Config;access:string[];user:string;resources:Attachment[]}){
  const [error,action,pending]=useActionState(changeNotice,"");
  const [n,set]=useState<Notice>(()=>record?.draft||{...blank(),category:config.categories[0],sections:(fields[config.categories[0]]||common).map(label=>({label,text:""}))});
+ const [width,resize]=useState(1280);
  const [preview,show]=useState(false);
  function patch(v:Partial<Notice>){set({...n,...v})}
  const cacheKey=["proc-form",user,n.id||"new",record?.version||0].join(":");
@@ -19,7 +20,7 @@ export function Editor({record,config,access,user,resources}:{record?:RecordStat
  if(!form.current)return;
  const data=new FormData(form.current);
  const values=Object.fromEntries(data.entries());
- try{sessionStorage.setItem(cacheKey,JSON.stringify({...values,featured:data.has("featured"),docs:JSON.parse(String(values.docs)),sections:JSON.parse(String(values.sections))}));hint("Backed up in this tab")}catch{hint("Use Save draft for durable storage")}
+ try{sessionStorage.setItem(cacheKey,JSON.stringify({...values,codes:data.getAll("codes"),featured:data.has("featured"),docs:JSON.parse(String(values.docs)),sections:JSON.parse(String(values.sections))}));hint("Backed up in this tab")}catch{hint("Use Save draft for durable storage")}
  }
  function recover(){
  try{const s=sessionStorage.getItem(cacheKey);if(!s){hint("No backup for this version");return}
@@ -34,7 +35,7 @@ export function Editor({record,config,access,user,resources}:{record?:RecordStat
  <input type="hidden" name="id" value={n.id}/><input type="hidden" name="version" value={record?.version||0}/>
  {input("title","Opportunity title",true)}
  <div className="pc-fields">
- <label>Category<select name="category" value={n.category} onChange={e=>template(e.target.value,fields[e.target.value]||common)}>{[...new Set([...config.categories,n.category])].map(c=><option key={c}>{c}</option>)}</select></label>
+ <label>Department<input name="department" defaultValue={n.department}/></label><label>Procurement year<input name="year" defaultValue={n.year}/></label><label>Procurement categories<select multiple name="codes" defaultValue={n.codes||[]}>{register.map(c=><option key={c}>{c}</option>)}</select></label><label>Opportunity type<select name="category" value={n.category} onChange={e=>template(e.target.value,fields[e.target.value]||common)}>{[...new Set([...config.categories,n.category])].map(c=><option key={c}>{c}</option>)}</select></label>
  <label>Load template<select value="" onChange={e=>{const t=config.templates[Number(e.target.value)];template(t.category,t.labels)}}><option value="" disabled>Category default</option>{config.templates.map((t,i)=><option key={i} value={i}>{t.name}</option>)}</select></label>
  {input("ref","Reference number",true)}{input("slug","URL slug",true)}{input("location","Location")}
  <label>Language<select name="locale" value={n.locale} onChange={e=>patch({locale:e.target.value as Notice["locale"]})}>{["en","sw","fr"].map(l=><option key={l}>{l}</option>)}</select></label></div>
@@ -61,7 +62,7 @@ export function Editor({record,config,access,user,resources}:{record?:RecordStat
  <button type="button" onClick={e=>{const body=new FormData(e.currentTarget.form!);patch({content:String(body.get("content"))});show(!preview)}}>{preview?"Close preview":"Preview draft"}</button>
  <button disabled={pending} value="save" name="op">Save draft</button><button className="pc-primary" disabled={pending} name="op" value="submit">Submit for review</button>
  {error&&<p role="alert">{error}</p>}
- {preview&&<section><h3>{n.title}</h3><p>{n.summary}</p><MarkdownContent content={n.content}/>{n.sections.map((s,i)=>s.text?<div key={i}><b>{s.label}</b><MarkdownContent content={s.text}/></div>:null)}</section>}
+ {preview&&<section style={{position:"fixed",inset:"5%",zIndex:99,background:"var(--paper)",padding:"1rem",overflow:"auto"}}><div className="pc-row">{[320,768,1280].map(w=><button type="button" key={w} aria-pressed={width===w} onClick={()=>resize(w)}>{w}px</button>)}<button type="button" onClick={()=>show(false)}>Close</button></div><article style={{maxWidth:width,margin:"auto"}}><h3>{n.title}</h3><p>{n.summary}</p><MarkdownContent content={n.content}/>{n.sections.map((s,i)=>s.text?<div key={i}><b>{s.label}</b><MarkdownContent content={s.text}/></div>:null)}</article></section>}
  </aside></form>
 }
 

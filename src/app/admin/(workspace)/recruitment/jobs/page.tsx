@@ -19,9 +19,10 @@ function formatDate(date: Date | null) {
   }).format(date);
 }
 
-export default async function RecruitmentJobsPage() {
+export default async function RecruitmentJobsPage({searchParams}:{searchParams:Promise<{q?:string}>}) {
   const principal = await requireRecruitmentRead();
-  const jobs = await getRecruitmentJobs(principal.organizationId);
+  const query=String((await searchParams).q||"").trim().toLowerCase();
+  const jobs=(await getRecruitmentJobs(principal.organizationId)).filter(j=>j.title.toLowerCase().includes(query));
 
   return (
     <div className="recruitment-page">

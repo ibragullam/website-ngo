@@ -110,7 +110,7 @@ export default async function Dashboard({searchParams}: PageProps<"/admin/dashbo
       {inbox && <Link href="/admin/contact-messages?status=Unread">Unread messages {unread!==null && `(${unread})`}</Link>}
       {hiring && <Link href="/admin/recruitment/applications">Job applications {inReview !== null && "("+inReview+" in review)"}</Link>}
       {hiring && <Link href="/admin/recruitment">Recruitment management</Link>}
-      {procurement && <Link href="/admin/cms/procurement">Procurement management</Link>}
+      {procurement && <Link href="/admin/procurement/overview">Procurement management</Link>}
     </nav>
     <div className={styles.toolbar}>
       <nav aria-label="Activity period">{[7,30,90].map(n=>

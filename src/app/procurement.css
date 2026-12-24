@@ -73,3 +73,25 @@
 @media(prefers-reduced-motion:no-preference){.pc :is(button,a,svg,.pc-badge,.pc-card){transition:transform .18s,background-color .18s,box-shadow .18s}.pc :is(.pc-card,.pc-feature):hover{transform:translateY(-3px);box-shadow:0 12px 34px #173b5417}.pc a:hover svg{transform:translateX(3px)}.pc :is(.pc-card,dialog[open],details[open]>.pc-filters,.pc-feedback){animation:pc-in .2s ease-out}.pc-skeleton{animation:pc-in 1s infinite alternate}@keyframes pc-in{from{opacity:.45;transform:translateY(8px)}}}
 
 .workspace label.doc-drop{padding:18px;border:2px dashed var(--hairline);border-radius:16px;cursor:pointer;overflow-wrap:anywhere}.workspace label.doc-drop[data-over=true]{background:var(--brand-light);color:var(--brand-deep);border-color:var(--brand-readable)}.doc-drop input{min-width:0;width:100%;max-width:100%}@media(prefers-reduced-motion:no-preference){.doc-drop{transition:background .18s,border-color .18s}}
+
+.pc.supply{max-width:1152px;width:94%;margin:auto;padding-block:32px;overflow-wrap:anywhere}
+.supply form:not(.pc-row){display:grid;gap:14px;max-width:680px;margin-block:16px}
+.supply label{display:grid;gap:5px;text-transform:capitalize}
+.supply :is(input:not([type=checkbox]),textarea,select){max-width:100%;min-width:0;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:inherit}
+.supply button,.supply nav a{min-height:44px;text-transform:capitalize}
+.pc .pc-tabs a[aria-current=page]{border-bottom:3px solid var(--accent)}
+.pc summary{cursor:pointer}
+.pc :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+.pc .pc-box,.pc [role=status]{animation:supply-in .24s ease-out}
+.pc article.pc-box{transition:transform .2s}
+.pc article.pc-box:hover{transform:translateY(-2px)}
+@keyframes supply-in{from{opacity:.4;transform:translateY(5px)}}
+}
+@media print{.supply nav,.supply form button{display:none}}
+
+.pc-numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:0 1 380px;min-width:0;overflow-wrap:anywhere}
+@media(max-width:960px){.pc-numbers{flex-basis:auto}}
+@media(min-width:620px) and (max-width:960px){.pc-numbers{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.pc-numbers strong,.supply .pc-grid h2{animation:supply-in .4s ease-out}}
+.pc .pc-tabs a{padding:10px 12px}.supply .pc-box,.supply form,.supply label{min-width:0}.pc :is(.pc-row,.pc-tabs){overflow-wrap:anywhere}

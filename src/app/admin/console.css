@@ -1,0 +1,484 @@
+.workspace {
+  --rail: 272px;
+  --unit: 8px;
+  --round: 16px;
+  --tap: 44px;
+  --ease: 180ms ease;
+  --good: #13643d;
+  --warn: #905000;
+  --bad: var(--brand-dark-red);
+  --soft: color-mix(in srgb, var(--brand-primary) 10%, var(--paper));
+  --lift: 0 6px 22px #1528650b;
+  --heading: var(--jakarta), sans-serif;
+  font-family: var(--inter), sans-serif;
+}
+.dark .workspace {
+  --good: #8ae3ba;
+  --warn: #ffd48d;
+  --bad: #ff9a9a;
+}
+.workspace.compact {
+  --rail: 72px;
+}
+.workspace .workspace-body,
+.workspace main,
+.desk > *,
+.desk form > * {
+  min-width: 0;
+}
+.workspace .workspace-logo {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin: 4px 0 8px;
+  min-height: 88px;
+}
+.workspace .workspace-logo small {
+  font-size: 10px;
+  font-weight: 700;
+  color: #dbf3ff;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.workspace :is(.workspace-rail, .workspace-drawer) {
+  background: linear-gradient(165deg, var(--brand-deep), var(--brand-indigo));
+  color: white;
+}
+.workspace :is(.workspace-rail, .workspace-drawer) nav {
+  gap: 5px;
+}
+.workspace :is(.workspace-rail, .workspace-drawer) nav summary {
+  color: #e0efff;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  cursor: pointer;
+  border-radius: 10px;
+  font-weight: 650;
+}
+.workspace :is(.workspace-rail, .workspace-drawer) nav details[open] > summary {
+  color: white;
+  background: #ffffff12;
+}
+.workspace :is(.workspace-rail, .workspace-drawer) nav a {
+  color: #e7f4ff;
+  font-size: 13px;
+  margin-block: 3px;
+  border-radius: 10px;
+  min-height: 42px;
+}
+.workspace :is(.workspace-rail, .workspace-drawer) nav a:hover,
+.workspace .workspace-exit:hover {
+  background: #ffffff20;
+  color: white;
+}
+.workspace :is(.workspace-rail, .workspace-drawer) nav a[aria-current="page"] {
+  background: white;
+  color: var(--brand-deep);
+  box-shadow: inset 4px 0 var(--brand-primary);
+}
+.workspace .workspace-rail {
+  padding: 18px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff59 transparent;
+}
+.workspace .workspace-rail nav svg {
+  flex-shrink: 0;
+}
+.workspace .workspace-drawer .icon-control {
+  color: white;
+  background: var(--brand-deep);
+}
+.workspace .workspace-bar {
+  box-shadow: var(--lift);
+  min-height: 66px;
+}
+.workspace .count {
+  background: var(--brand-secondary);
+  color: white;
+  border-radius: 20px;
+  padding: 1px 7px;
+  margin-left: auto;
+}
+.workspace .workspace-tools .new-shortcut {
+  background: var(--action);
+  color: #fff;
+  border-radius: 12px;
+}
+.workspace .workspace-tools .icon-control {
+  width: 38px;
+  height: 40px;
+}
+.workspace .workspace-tools .command-dialog {
+  max-height: 80dvh;
+  width: min(520px, 94vw);
+  background: var(--paper);
+  color: var(--strong);
+  padding: 20px;
+  border-radius: 18px;
+}
+.workspace .command-dialog .studio {
+  display: grid;
+  gap: 6px;
+}
+.workspace .command-dialog a {
+  padding: 9px;
+  border-radius: 8px;
+}
+.workspace .command-dialog a:hover {
+  background: var(--soft);
+}
+.workspace .command-dialog::backdrop {
+  background: #070f3c80;
+}
+.workspace
+  :is(
+    .cms-panel,
+    .cms-stat-card,
+    .recruitment-panel,
+    .recruitment-stat-card,
+    .pc-box,
+    .sheet
+  ) {
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: var(--round);
+  box-shadow: var(--lift);
+}
+.workspace :is(h1, h2, h3, .stat strong) {
+  font-family: var(--heading);
+  color: var(--strong);
+  letter-spacing: -0.035em;
+}
+.workspace :is(.cms-page-heading, .recruitment-page-header, .desk-head) h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 750;
+}
+.workspace .cms-page-heading,
+.desk-head {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+.workspace
+  :is(.cms-button, .recruitment-button, .pc-btn, .desk button, .desk .action) {
+  border-radius: 10px;
+  min-height: 42px;
+}
+.workspace :focus-visible {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 3px;
+}
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.desk :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.desk h2 {
+  font-size: 19px;
+}
+.desk h3 {
+  font-size: 16px;
+}
+.desk small,
+.desk .subtle {
+  color: var(--quiet);
+  font-size: 13px;
+}
+.desk .kicker {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  color: var(--link);
+  text-transform: uppercase;
+}
+.desk-head,
+.desk .line,
+.desk .tabs,
+.desk .tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.desk-head,
+.desk .line {
+  justify-content: space-between;
+}
+.desk .sheet {
+  padding: clamp(14px, 2vw, 24px);
+  min-width: 0;
+}
+.desk .tiles,
+.desk .charts,
+.desk .inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.desk .tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.desk .stat {
+  display: grid;
+  gap: 10px;
+  color: var(--quiet);
+  font-weight: 550;
+  font-size: 13px;
+  align-content: space-between;
+  transition: transform var(--ease);
+}
+.desk .stat:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-primary);
+}
+.desk .stat strong {
+  font-size: 30px;
+  line-height: 1.1;
+}
+.desk .stat svg {
+  color: var(--link);
+}
+.desk .stat.alert strong {
+  color: var(--warn);
+}
+.desk .chart-row {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+.desk progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 8px;
+  border-radius: 10px;
+  overflow: hidden;
+  accent-color: var(--brand-readable);
+}
+.desk progress::-webkit-progress-bar {
+  background: var(--soft);
+}
+.desk progress::-webkit-progress-value {
+  background: var(--brand-readable);
+  border-radius: 10px;
+}
+.desk a:not(.stat, .action) {
+  color: var(--link);
+  font-weight: 600;
+}
+.desk :is(button, .tabs a, .action) {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: var(--paper);
+  font-weight: 600;
+  cursor: pointer;
+}
+.desk :is(.action, .tabs a[aria-current], button.primary) {
+  color: #fff;
+  background: var(--brand-readable);
+  border-color: transparent;
+}
+.desk label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 550;
+  min-width: 0;
+}
+.desk :is(input:not([type="checkbox"]), select, textarea) {
+  border-radius: 9px;
+  border: 1px solid var(--field-border);
+  padding: 9px 12px;
+  background: var(--paper);
+  color: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+.desk .scroll {
+  overflow: auto;
+  max-height: 72vh;
+}
+.desk table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.desk :is(td, th) {
+  padding: 13px 12px;
+  min-width: 106px;
+  border-bottom: 1px solid var(--hairline);
+}
+.desk th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 1;
+  resize: horizontal;
+  overflow: auto;
+}
+.desk th button {
+  padding: 0;
+  border: none;
+  text-align: left;
+  justify-content: start;
+}
+.desk tr:hover {
+  background: var(--soft);
+}
+.desk .pill {
+  display: inline-block;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 18px;
+  background: var(--soft);
+  font-weight: 650;
+  color: var(--link);
+}
+.desk .pill[data-tone="good"] {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 10%, var(--paper));
+}
+.desk .pill[data-tone="warn"] {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, var(--paper));
+}
+.desk .pill[data-tone="bad"] {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, var(--paper));
+}
+.desk summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding-block: 8px;
+}
+.desk .stack {
+  display: grid;
+  gap: 14px;
+}
+.desk .empty {
+  padding: 22px;
+  color: var(--quiet);
+  text-align: center;
+}
+.desk .line + .line {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+@media (max-width: 1150px) {
+  .desk .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .desk .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .workspace .crumbs {
+    display: none;
+  }
+  .desk .tools > * {
+    max-width: 100%;
+  }
+  .desk .scroll {
+    max-height: none;
+  }
+  .desk table,
+  .desk tbody,
+  .desk tr,
+  .desk td {
+    display: block;
+  }
+  .desk thead {
+    display: none;
+  }
+  .desk tr {
+    margin: 15px 0;
+    padding: 10px;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+  }
+  .desk td {
+    display: grid;
+    grid-template-columns: 38% minmax(0, 1fr);
+    gap: 6px;
+    padding: 9px 4px;
+  }
+  .desk td:before {
+    content: attr(data-label);
+    font-weight: 650;
+    color: var(--quiet);
+  }
+}
+@media (max-width: 410px) {
+  .workspace .workspace-tools select {
+    display: none;
+  }
+  .workspace .workspace-tools {
+    gap: 0;
+  }
+  .workspace .workspace-tools .icon-control {
+    width: 34px;
+  }
+  .desk .tiles .sheet {
+    padding: 12px;
+  }
+  .desk .stat .line svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace #staff-content > *,
+  .workspace nav details[open] > a,
+  .desk .stat strong,
+  .workspace dialog[open] {
+    animation: desk-in 0.2s ease-out;
+  }
+  .workspace .workspace-rail summary svg {
+    transition: transform var(--ease);
+  }
+  @keyframes desk-in {
+    from {
+      opacity: 0.35;
+      transform: translateY(4px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media print {
+  .workspace .workspace-rail,
+  .workspace .workspace-bar,
+  .desk .tools {
+    display: none;
+  }
+  .workspace {
+    display: block;
+  }
+  .desk .scroll {
+    overflow: visible;
+    max-height: none;
+  }
+}
+
+.workspace nav details:not([open]) summary svg:first-child {
+  transform: none;
+}

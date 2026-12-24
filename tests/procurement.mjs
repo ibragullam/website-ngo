@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {mkdir} from "node:fs/promises";
 export async function auditProcurement({base,staff,reviewer,user,limited}){
  assert.equal(base,"http://localhost:3196");
- const browser=await chromium.launch();
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||undefined});
  try{
  const auth=async token=>{
  const ctx=await browser.newContext({reducedMotion:"reduce"});
@@ -14,12 +14,12 @@ export async function auditProcurement({base,staff,reviewer,user,limited}){
  const recruiter=await auth(limited);await recruiter.goto(manage);await recruiter.waitForURL(/admin\/unauthorized/);
  const p=await auth(staff),second=await auth(reviewer);
  const slug="rfq-"+Date.now(),url=board+"/"+slug;
- await mkdir("docs/testing/procurement",{recursive:true});
+ await mkdir(".private/testing/procurement",{recursive:true});
  async function layout(page,name){
  for(const width of [320,390,768,1440,3840]){
  await page.setViewportSize({width,height:950});
  await page.evaluate(()=>document.fonts.ready);
- if(width===1440||width===390)await page.screenshot({path:"docs/testing/procurement/"+name+width+".jpg"});
+ if(width===1440||width===390)await page.screenshot({path:".private/testing/procurement/"+name+width+".jpg"});
  const diff=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
  assert.ok(diff<=1,name+" overflow "+width+" by "+diff)
  }

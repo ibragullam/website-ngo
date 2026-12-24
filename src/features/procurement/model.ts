@@ -2,8 +2,8 @@ import type {Locale} from "@/lib/locales";
 
 export const route="work-with-us/procurement";
 export const admin="/admin/cms/procurement";
-export const titles={en:"Procurement & Consultancy Opportunities",sw:"Fursa za Zabuni na Ushauri",fr:"Marchés et missions de conseil"};
-export const standard=["Tender","Consultancy","RFP","RFQ","EOI","RFI","Supplier Prequalification","Invitation for Bids","Procurement Award Notice","General Procurement Notice"];
+export const titles={en:"Tenders & Consultancies",sw:"Fursa za Zabuni na Ushauri",fr:"Marchés et missions de conseil"};
+export const standard=["Tender","ITT","Consultancy","RFP","RFQ","EOI","RFI","Supplier Prequalification","Invitation for Bids","Procurement Award Notice","General Procurement Notice"];
 export const methods=["Information only","Download only","Email","External portal","Physical delivery"] as const;
 export const fields:Record<string,string[]>={
  Consultancy:["Background","Assignment objectives","Scope of work","Methodology requirements","Expected deliverables","Assignment duration","Consultant qualifications","Technical proposal requirements","Financial proposal requirements","Evaluation criteria","Terms of reference"],
@@ -14,7 +14,7 @@ export const fields:Record<string,string[]>={
 export const common=["Background","Objectives","Scope of work","Eligibility requirements","Expected deliverables","Evaluation criteria"];
 export type Attachment={id:string;name:string;size:number;group:string;version:string};
 export type Notice={
- id:string;slug:string;locale:Locale;category:string;title:string;ref:string;summary:string;content:string;location:string;
+ codes?:string[];department?:string;year?:string; id:string;slug:string;locale:Locale;category:string;title:string;ref:string;summary:string;content:string;location:string;
  publish:string;open:string;close:string;featured:boolean;method:typeof methods[number];destination:string;instructions:string;clarification:string;
  seoTitle:string;seoDescription:string;sections:{label:string;text:string}[];docs:Attachment[];
  updates:{type:string;date:string;text:string}[];decision:string;legacy?:string;demo?:boolean
@@ -41,11 +41,12 @@ export function status(n:Notice,now:number){
 export function accepting(s:string){return ["Open","Extended","Closing soon"].includes(s)}
 export const publicStates=["Upcoming","Open","Closing soon","Extended","Published","Closed","Under review","Awarded","Cancelled","Archived"];
 export const roles={
- "Procurement Administrator":["read","create","edit","review","approve","publish","extend","documents","award","audit","settings"],
- "Procurement Officer":["read","create","edit","documents"],
+ "Procurement Administrator":["read","intake","decide","evaluate","create","edit","review","approve","publish","extend","documents","award","audit","settings"],
+ "Procurement Officer":["read","intake","create","edit","documents"],
  "Procurement Reviewer":["read","review"],
- "Procurement Approver":["read","approve","extend","award"],
+ "Procurement Approver":["read","decide","approve","extend","award"],
  "Content Publisher":["read","publish"],
+ "Evaluation Committee Member":["read","evaluate"],
  Auditor:["read","audit"]
 };
 export function blank():Notice{return {id:"",slug:"",locale:"en",category:"Tender",title:"",ref:"",summary:"",content:"",location:"",publish:"",open:"",close:"",featured:false,method:"Information only",destination:"",instructions:"",clarification:"",seoTitle:"",seoDescription:"",sections:[],docs:[],updates:[],decision:""}}

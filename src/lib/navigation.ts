@@ -30,7 +30,7 @@ export const navigation: (Entry & {children:Entry[]})[] = [
   ]},
   {path:"work-with-us",label:{"en":"Work With Us","sw":"Fanya Kazi Nasi","fr":"Nous rejoindre"},children:[
     {"path":"work-with-us/careers","label":{"en":"Careers","sw":"Ajira","fr":"Carrières"}},
-    {"path":"work-with-us/procurement","label":{"en":"Procurement & Consultancies","sw":"Zabuni na Ushauri","fr":"Marchés et conseil"}}
+    {"path":"work-with-us/procurement","label":{"en":"Tenders & Consultancies","sw":"Zabuni na Ushauri","fr":"Marchés et conseil"}}
   ]},
   {path:"media",label:{"en":"Media Centre","sw":"Kituo cha Habari","fr":"Espace médias"},children:[
     {"path":"media/news","label":{"en":"Latest News","sw":"Habari za Hivi Punde","fr":"Actualités"}},

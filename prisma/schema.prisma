@@ -958,3 +958,127 @@ model WebsiteTraffic {
 
   @@id([organizationId, day, path, device, visitor])
 }
+
+
+model SupplyCategory {
+ id String @id @default(uuid())
+ org String
+ code String
+ year Int
+ source String
+ name String
+ display String
+ group String
+ position Int
+ active Boolean @default(false)
+ requirements String @default("")
+ eligibility String @default("")
+ created DateTime @default(now())
+ updated DateTime @updatedAt
+ cases SupplyCase[]
+ @@unique([org,code])
+}
+
+model Supplier {
+ suspended Boolean @default(false)
+ id String @id @default(uuid())
+ org String
+ email String
+ name String
+ kind String
+ profile Json
+ passwordHash String
+ version Int @default(1)
+ verified Boolean @default(false)
+ token String? @unique
+ expires DateTime?
+ created DateTime @default(now())
+ cases SupplyCase[]
+ messages SupplyMessage[]
+ documents SupplyDocument[]
+ @@unique([org,email])
+}
+
+model SupplyCase {
+ contract SupplyContract?
+ id String @id @default(uuid())
+ supplierId String
+ supplier Supplier @relation(fields:[supplierId],references:[id])
+ categoryId String
+ category SupplyCategory @relation(fields:[categoryId],references:[id])
+ notice String
+ title String
+ workflow String
+ stage String @default("Received")
+ assigned String @default("")
+ criteria String @default("")
+ weight Int @default(100)
+ proposal String @default("")
+ proposer String @default("")
+ until DateTime?
+ created DateTime @default(now())
+ updated DateTime @updatedAt
+ events SupplyEvent[]
+ messages SupplyMessage[]
+ @@unique([supplierId,categoryId,notice])
+}
+model SupplyEvent {
+ id String @id @default(uuid())
+ caseId String
+ application SupplyCase @relation(fields:[caseId],references:[id])
+ actor String
+ stage String
+ reason String
+ evaluation Json?
+ created DateTime @default(now())
+ @@index([caseId,created])
+}
+model SupplyMessage {
+ id String @id @default(uuid())
+ supplierId String
+ supplier Supplier @relation(fields:[supplierId],references:[id])
+ caseId String?
+ application SupplyCase? @relation(fields:[caseId],references:[id])
+ event String @unique
+ subject String
+ body String
+ kind String
+ read Boolean @default(false)
+ delivery String @default("Held")
+ attempts Int @default(0)
+ created DateTime @default(now())
+ @@index([supplierId,created])
+}
+model SupplyDocument {
+ review String @default("Pending")
+ id String @id @default(uuid())
+ supplierId String
+ supplier Supplier @relation(fields:[supplierId],references:[id])
+ kind String
+ expires DateTime?
+ content Bytes
+ created DateTime @default(now())
+ @@index([supplierId])
+}
+
+model SupplyContract {
+ id String @id @default(uuid())
+ org String
+ reference String
+ caseId String @unique
+ application SupplyCase @relation(fields:[caseId],references:[id])
+ amount Decimal @db.Decimal(18,2)
+ currency String
+ starts DateTime
+ ends DateTime
+ officer String
+ reminderDays Int @default(30)
+ stage String @default("Pending")
+ creator String
+ approver String?
+ document Bytes?
+ created DateTime @default(now())
+ updated DateTime @updatedAt
+ @@unique([org,reference])
+ @@index([org,stage,ends])
+}

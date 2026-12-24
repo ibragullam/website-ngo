@@ -1,5 +1,5 @@
 ﻿// A callback selects a destination only. Each page still checks its permissions.
-const destination = /^\/admin(?:\/(?:dashboard|traffic|health|contact-messages|website(?:\/contact-settings)?|content(?:\/(?:impact-statistics|training-modules|partners(?:\/settings)?))?|procurement(?:\/reports)?|users|settings|engagement|seo|(?:cms|recruitment)(?:\/[a-z0-9_-]+)*))?$/;
+const destination = /^\/admin(?:\/(?:dashboard|traffic|health|contact-messages|website(?:\/contact-settings)?|content(?:\/(?:impact-statistics|training-modules|partners(?:\/settings)?))?|procurement(?:\/(?:reports|register|overview|opportunities|categories|prequalification|suppliers|applications|evaluations|awards|communications))?|users|settings(?:\/branding)?|engagement|seo|(?:cms|recruitment)(?:\/[a-z0-9_-]+)*))?$/;
 
 export function safeStaffCallback(value: unknown): string {
   if (typeof value !== "string" || value.length > 1024 || /[\x00-\x20\\#]/.test(value)) return "/admin";

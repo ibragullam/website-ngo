@@ -39,7 +39,7 @@ export async function allowRecruitmentAttempt(
     | "job-alert"
     | "portal-upload"
     | "portal-recovery"
-    | "candidate-login"
+    | "supplier-login" | "supplier-account" | "candidate-login"
     | "candidate-register"
     | "application"
     | "candidate-application",

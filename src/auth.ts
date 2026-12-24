@@ -25,6 +25,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ...(hosted(process.env) ? {useSecureCookies: true} : {}),
   providers: [
     Credentials({
+      id:"supplier",name:"Supplier",
+      credentials:{email:{type:"email"},password:{type:"password"}},
+      async authorize(credentials){
+       const parsed=candidateCredentialsSchema.safeParse(credentials);
+       if(!parsed.success)return null;
+       const email=parsed.data.email.toLowerCase();
+       if(!await allowRecruitmentAttempt("supplier-login",email,8,900000))return null;
+       const org=await prisma.organization.findFirst({where:{slug:process.env.RECRUITMENT_ORGANIZATION_SLUG||"chigaitan",deletedAt:null}});
+       if(!org)return null;
+       const row=await prisma.supplier.findUnique({where:{org_email:{org:org.id,email}}});
+       if(!row?.verified||row.suspended||!await bcrypt.compare(parsed.data.password,row.passwordHash))return null;
+       return {id:row.id,email,name:row.name,role:"supplier",sessionVersion:row.version}
+      }
+    }),
+    Credentials({
       name: "Email and password",
       credentials: {
         identifier: { label: "Username or email", type: "text" },
