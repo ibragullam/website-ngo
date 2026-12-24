@@ -40,7 +40,14 @@ export function status(n:Notice,now:number){
 }
 export function accepting(s:string){return ["Open","Extended","Closing soon"].includes(s)}
 export const publicStates=["Upcoming","Open","Closing soon","Extended","Published","Closed","Under review","Awarded","Cancelled","Archived"];
+export function noticeAllowed(access:readonly string[], category:string){
+ return !access.includes("tender-editor") || ["Tender","Consultancy","ITT","Invitation for Bids"].includes(category);
+}
+export function recordAllowed(access:readonly string[], record:RecordState){
+ return noticeAllowed(access,record.draft.category)&&(!record.live||noticeAllowed(access,record.live.category));
+}
 export const roles={
+ "Tender and Consultancy Editor":["read","create","edit","documents","tender-editor"],
  "Procurement Administrator":["read","intake","decide","evaluate","create","edit","review","approve","publish","extend","documents","award","audit","settings"],
  "Procurement Officer":["read","intake","create","edit","documents"],
  "Procurement Reviewer":["read","review"],

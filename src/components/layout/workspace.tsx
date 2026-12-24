@@ -60,7 +60,7 @@ const entries = {
   ],
   opportunities: [
     "/admin/procurement/opportunities",
-    "Opportunities",
+    "Tenders & Consultancies",
     BriefcaseBusiness,
   ],
   register: ["/admin/procurement/categories", "Procurement categories", Tags],
@@ -209,13 +209,14 @@ export function Workspace({
     can("procurement:" + k),
   );
   if (can("procurement:read")) {
-    const keys: Key[] = ["purchasing", "opportunities", "register"];
+    const keys: Key[] = ["purchasing", "opportunities"];
+    if (!can("procurement:tender-editor")) keys.push("register");
     if (registerAccess) keys.push("qualify", "vendors", "cases");
     if (registerAccess || can("procurement:evaluate")) keys.push("scores");
     if (can("procurement:decide") || can("procurement:audit"))
       keys.push("contracts");
     if (registerAccess) keys.push("mail");
-    groups.push({ title: "Procurement management", keys });
+    groups.push({ title: "Procurement Management", keys });
   }
   if (can("cms:read")) {
     if (can("cms:settings"))

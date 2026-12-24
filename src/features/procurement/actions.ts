@@ -10,7 +10,7 @@ import {validSlug} from "@/lib/navigation";
 import {validBlocks} from "@/features/cms/history";
 import {writeCmsAudit} from "@/features/cms/shared";
 import {requireProcurement,keyOf} from "./data";
-import {admin,roles,methods,initial,blank,type RecordState,type Config,type Attachment} from "./model";
+import {recordAllowed,noticeAllowed,admin,roles,methods,initial,blank,type RecordState,type Config,type Attachment} from "./model";
 
 function value(f:FormData,k:string){return String(f.get(k)||"").trim()}
 function date(v:string){
@@ -34,6 +34,7 @@ export async function changeNotice(_:string,f:FormData){
  const error=await prisma.$transaction(async tx=>{
  const get=async(key:string)=>(await tx.cmsSetting.findUnique({where:keyOf(organizationId,key)}))?.value;
  const old=await get("proc-item:"+id) as unknown as RecordState|undefined;
+ if(old&&!recordAllowed(access,old))return "This notice is outside your role.";
  if(id&&!old||old&&old.version!==Number(f.get("version")))return "This record changed. Reload before continuing.";
  const fresh=!id||op==="duplicate";
  if(!access.includes(permissions[op])&&id)return "Missing permission.";
@@ -108,7 +109,7 @@ export async function changeNotice(_:string,f:FormData){
  if(op==="revision"){
  const version=Number(f.get("revision"));
  const prior=await get("proc-history:"+id+":"+version) as unknown as RecordState|undefined;
- if(!prior)return "Choose a valid revision.";
+ if(!prior||!recordAllowed(access,prior))return "Choose a valid revision.";
  n={...prior.draft,docs:access.includes("documents")?prior.draft.docs:n.docs,slug:n.slug,ref:n.ref,locale:n.locale,close:n.close,open:n.open,publish:n.publish,updates:n.updates,decision:n.decision}
  }
  n={...n,decision:op==="restore"?"":n.decision};stage="Draft";editor=p.userId
@@ -128,6 +129,7 @@ export async function changeNotice(_:string,f:FormData){
  }
  const all=await tx.cmsSetting.findMany({where:{organizationId,key:{startsWith:"proc-item:"}},select:{key:true,value:true}});
  if(all.some(r=>{const d=(r.value as unknown as RecordState).draft;return d.id!==key&&d.locale===n.locale&&(d.ref.toLowerCase()===n.ref.toLowerCase()||d.slug===n.slug)}))return "Reference or slug already in use for this language.";
+ if(!noticeAllowed(access,n.category))return "Your role covers tenders and consultancies only.";
  const record={draft:n,live,editor,stage,locked:!!live||(!fresh&&!!old?.locked),version:fresh?1:(old?.version||0)+1};
  if(["extend","clarify"].includes(op)){
  const cases=await tx.supplyCase.findMany({where:{notice:key,supplier:{org:organizationId}}});

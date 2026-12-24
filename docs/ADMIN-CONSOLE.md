@@ -47,6 +47,7 @@ Use /admin/cms/procurement?view=settings for staff assignments, templates and ty
 | Full administrator with CMS user, management and settings rights | All procurement permissions, subject to independent review checks |
 | CMS content manager | CMS features according to permission, procurement only when separately assigned |
 | HR reader or manager | Recruitment records and manager operations according to existing grants. No implied procurement privileges |
+| Tender and Consultancy Editor | Prepare tender and consultancy notices, attach documents and submit for independent review. No supplier records, decisions or publication. |
 | Procurement officer | Create and edit notices, receive offline records, assign reviewers, add internal notes, clarify and propose outcomes |
 | Reviewer or content publisher | Review or publish notices respectively. No supplier register or contract access by default |
 | Procurement approver | Approve notices, decide recommendations, verify documentation, manage account suspension and contract approval |

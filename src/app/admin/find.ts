@@ -2,7 +2,7 @@
 import { getStaffPrincipal } from "@/lib/cms-auth";
 import { prisma } from "@/lib/prisma";
 import { rights } from "@/features/procurement/data";
-import { type RecordState, admin } from "@/features/procurement/model";
+import { type RecordState, recordAllowed, admin } from "@/features/procurement/model";
 export async function findRecords(term: string) {
   const p = await getStaffPrincipal();
   if (
@@ -45,6 +45,7 @@ export async function findRecords(term: string) {
         select: { value: true },
       });
       for (const r of rows) {
+        if(!recordAllowed(access,r.value as unknown as RecordState))continue;
         const n = (r.value as unknown as RecordState).draft;
         result.push({
           label: n.ref + " · " + n.title,

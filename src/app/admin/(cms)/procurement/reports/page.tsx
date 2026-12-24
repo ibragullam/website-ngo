@@ -1,3 +1,4 @@
+import {recordAllowed} from "@/features/procurement/model";
 import { requireProcurement } from "@/features/procurement/data";
 import { status, type RecordState } from "@/features/procurement/model";
 import { prisma } from "@/lib/prisma";
@@ -38,7 +39,7 @@ export default async function ProcurementReports() {
     select: { value: true },
   });
   const now = new Date().getTime();
-  const records = rows.map((x) => x.value as unknown as RecordState);
+  const records = rows.map((x) => x.value as unknown as RecordState).filter(r=>recordAllowed(access,r));
   const notices = records.flatMap((x) =>
     x.live && Date.parse(x.live.publish) <= now ? [x.live] : [],
   );

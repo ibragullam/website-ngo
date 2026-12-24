@@ -1,5 +1,6 @@
 .workspace {
   --rail: 272px;
+  --console-blue: var(--brand-readable);
   --unit: 8px;
   --round: 16px;
   --tap: 44px;
@@ -41,14 +42,14 @@
   letter-spacing: 0.15em;
 }
 .workspace :is(.workspace-rail, .workspace-drawer) {
-  background: linear-gradient(165deg, var(--brand-deep), var(--brand-indigo));
+  background: linear-gradient(165deg, color-mix(in srgb, var(--console-blue) 84%, var(--brand-action)), var(--console-blue));
   color: white;
 }
 .workspace :is(.workspace-rail, .workspace-drawer) nav {
   gap: 5px;
 }
 .workspace :is(.workspace-rail, .workspace-drawer) nav summary {
-  color: #e0efff;
+  color: white;
   font-size: 12px;
   letter-spacing: 0.01em;
   text-transform: none;
@@ -61,7 +62,7 @@
   background: #ffffff12;
 }
 .workspace :is(.workspace-rail, .workspace-drawer) nav a {
-  color: #e7f4ff;
+  color: white;
   font-size: 13px;
   margin-block: 3px;
   border-radius: 10px;
@@ -69,12 +70,12 @@
 }
 .workspace :is(.workspace-rail, .workspace-drawer) nav a:hover,
 .workspace .workspace-exit:hover {
-  background: #ffffff20;
+  background: #00000020;
   color: white;
 }
 .workspace :is(.workspace-rail, .workspace-drawer) nav a[aria-current="page"] {
   background: white;
-  color: var(--brand-deep);
+  color: var(--console-blue);
   box-shadow: inset 4px 0 var(--brand-primary);
 }
 .workspace .workspace-rail {
@@ -87,7 +88,7 @@
 }
 .workspace .workspace-drawer .icon-control {
   color: white;
-  background: var(--brand-deep);
+  background: var(--console-blue);
 }
 .workspace .workspace-bar {
   box-shadow: var(--lift);

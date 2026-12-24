@@ -1,3 +1,4 @@
+import {recordAllowed,noticeAllowed} from "@/features/procurement/model";
 import { DocumentUpload } from "@/components/cms/document-upload";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,7 +31,7 @@ export default async function Management({
   const { organizationId } = p;
   const can = (k: string) => access.includes(k);
   const now = new Date().getTime();
-  const [config, entries] = await Promise.all([
+  const [allTypes, entries] = await Promise.all([
     configuration(organizationId),
     prisma.cmsSetting.findMany({
       where: { organizationId, key: { startsWith: "proc-item:" } },
@@ -38,7 +39,8 @@ export default async function Management({
       orderBy: { updatedAt: "desc" },
     }),
   ]);
-  const records = entries.map((x) => x.value as unknown as RecordState);
+  const config={categories:allTypes.categories.filter(k=>noticeAllowed(access,k)),templates:allTypes.templates.filter(t=>noticeAllowed(access,t.category))};
+  const records = entries.map((x) => x.value as unknown as RecordState).filter(r=>recordAllowed(access,r));
   const selected = records.find((r) => r.draft.id === id);
   if (id && !selected) notFound();
   const edit =
@@ -79,7 +81,7 @@ export default async function Management({
   const versions = hist.map(
     (h) =>
       h.value as unknown as RecordState & { action: string; reason: string },
-  );
+  ).filter(r=>recordAllowed(access,r));
   const live = records.flatMap((r) =>
     r.live && Date.parse(r.live.publish) <= now ? [r.live] : [],
   );
@@ -176,7 +178,7 @@ export default async function Management({
         )}
       </div>
       <nav className="pc-row pc-tabs">
-        <Link href="/admin/procurement/register">Supplier management</Link>
+        {can("tender-editor")?<Link href="/admin/procurement/opportunities">Tenders &amp; Consultancies</Link>:<Link href="/admin/procurement/register">Supplier management</Link>}
         {[
           ["", "Dashboard"],
           ["all", "All opportunities"],

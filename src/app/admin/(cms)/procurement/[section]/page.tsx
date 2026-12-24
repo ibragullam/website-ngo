@@ -1,3 +1,4 @@
+import {recordAllowed} from "@/features/procurement/model";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -199,7 +200,7 @@ export default async function Console({
         })
       : [],
   ]);
-  const records = settings.map((r) => r.value as unknown as RecordState);
+  const records = settings.map((r) => r.value as unknown as RecordState).filter(r=>recordAllowed(access,r));
   const live = records.flatMap((r) =>
     r.live && Date.parse(r.live.publish) <= now ? [r.live] : [],
   );
@@ -361,7 +362,7 @@ export default async function Console({
           />
           <Chart
             label="Monthly activity"
-            values={settings.map((r) => date(r.updatedAt).slice(0, 7))}
+            values={settings.filter(r=>recordAllowed(access,r.value as unknown as RecordState)).map((r) => date(r.updatedAt).slice(0, 7))}
           />
           {full && (
             <>
@@ -485,15 +486,14 @@ export default async function Console({
           "All",
           "Tender",
           "Consultancy",
-          "RFQ",
-          "RFP",
+          ...(can("tender-editor")?[]:["RFQ","RFP"]),
           "Draft",
           "Pending approval",
           "Published",
           "Closed",
           "Awarded",
           "Archived",
-          "Supplier Prequalification",
+          ...(can("tender-editor")?[]:["Supplier Prequalification"]),
         ])}
         <DataTable
           title={tab || "All opportunities"}

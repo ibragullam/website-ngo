@@ -175,6 +175,30 @@ export async function run({
     assert.equal((await call(file, competitor)).status, 404);
     const evaluator = await rolePage("Evaluation Committee Member"),
       approver = await rolePage("Procurement Approver");
+    if (process.env.TENDER_EDITOR_TEST==="1") {
+      const editor=await rolePage("Tender and Consultancy Editor");
+      await editor.setViewportSize({width:1440,height:920});
+      await editor.goto(base+"/admin/dashboard");
+      const rail=editor.locator(".workspace-rail");
+      await rail.locator("summary").filter({hasText:"Procurement Management"}).click();
+      await rail.getByRole("link",{name:"Tenders & Consultancies"}).click();
+      await editor.waitForURL("**/admin/procurement/opportunities");
+      await editor.getByRole("link",{name:"New opportunity"}).click();
+      await editor.locator("select[name=category]").waitFor();
+      const options=await editor.locator("select[name=category] option").allTextContents();
+      assert.deepEqual(options.sort(),["Consultancy","ITT","Invitation for Bids","Tender"]);
+      await editor.locator("select[name=category]").selectOption("Consultancy");
+      await editor.getByRole("button",{name:"Submit for review"}).waitFor();
+      assert.equal(await editor.locator("button[value=approve],button[value=publish]").count(),0);
+      console.log("Sidebar",await rail.evaluate(el=>getComputedStyle(el).backgroundImage));
+      await editor.screenshot({path:".private/tender-editor.png"});
+      for(const path of ["suppliers","awards","applications"]){
+        await editor.goto(base+"/admin/procurement/"+path);
+        await editor.waitForURL("**/admin/unauthorized");
+      }
+      console.log("Tender editor navigation, type restrictions, review submission controls and private route denial passed");
+      return;
+    }
     if (process.env.ADMIN_WORKSPACE === "1")
       return await (
         await import("./admin-workspace.mjs")
